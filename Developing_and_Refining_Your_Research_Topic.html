@@ -1,0 +1,2633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="tool">
+<meta name="design-style" content="handbook">
+<title>Hopscotch 4: Preliminary Literature Review &amp; Topic Designer</title>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+
+  /* Page and surfaces */
+  --background: #ffffff;
+  --surface-container-low: #f3f2f1;
+  --surface-container: #e8e7e5;
+  --surface-container-high: #dbdad9;
+
+  /* Ink */
+  --on-surface: #0b0c0c;
+  --on-surface-variant: #505a5f;
+
+  /* Rules */
+  --outline: #0b0c0c;
+  --outline-variant: #b1b4b6;
+
+  /* Accents */
+  --primary: #162e51;
+  --on-primary: #ffffff;
+  --primary-container: #d2e2f1;
+  --on-primary-container: #0c2d4a;
+  --secondary: #4c2c92;
+  --tertiary: #1a569e;
+  --error: #d4351c;
+  --on-error: #ffffff;
+
+  /* Semantic */
+  --positive: #00703c;
+  --positive-container: #dff0e8;
+  --warning: #9e4700;
+  --warning-container: #fef1e6;
+  --error-container: #fbeae7;
+
+  /* Data series */
+  --data-1: #1a569e;
+  --data-2: #c75a0a;
+  --data-3: #28a197;
+  --data-4: #4c2c92;
+  --data-context: #b1b4b6;
+
+  /* Fonts */
+  --font-headline: 'Public Sans', sans-serif;
+  --font-body: 'Public Sans', sans-serif;
+  --font-label: 'Public Sans', sans-serif;
+
+  /* Shape */
+  --rounded: 0;
+  --rounded-lg: 0;
+  --rounded-full: 0;
+
+  /* Style effects */
+  --top-index-rule: 6px solid var(--primary);
+  --inset-rule: 5px solid var(--tertiary);
+  --error-rule: 5px solid var(--error);
+  --positive-rule: 5px solid var(--positive);
+  --warning-rule: 5px solid var(--warning);
+  --button-ground: 0 2px 0 #091526;
+  --button-ground-secondary: 0 2px 0 #858686;
+  --focus-yellow: #ffdd00;
+  --focus: var(--focus-yellow);
+  --focus-ring: 3px solid var(--focus-yellow);
+  --focus-bar: inset 0 0 0 2px var(--on-surface);
+  --focus-underline: 0 -2px var(--focus-yellow), 0 4px var(--on-surface);
+
+  /* Type scale (Focused Tool) */
+  --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+  --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+  --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+  --label-size: 0.75rem;
+
+  /* Spacing scale (4pt base) */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+  --space-3xl: 6rem;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+}
+
+/* Base reset */
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  overflow-x: clip;
+  margin: 0;
+  padding: 0;
+  background: var(--background);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  font-size: var(--body-size);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+header { position: static !important; }
+
+.page-grid {
+  display: grid;
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+  max-width: 1200px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+.page-grid * { min-width: 0; }
+
+/* Typography */
+h1, h2, h3, h4 {
+  font-family: var(--font-headline);
+  color: var(--on-surface);
+  margin: 0;
+  letter-spacing: -0.01em;
+  line-height: 1.12;
+}
+h1 {
+  font-size: var(--display-size);
+  font-weight: 800;
+  margin-bottom: var(--space-sm);
+}
+h2 {
+  font-size: var(--headline-size);
+  font-weight: 800;
+}
+h3 {
+  font-size: var(--subhead-size);
+  font-weight: 700;
+}
+p {
+  margin: 0 0 var(--space-md) 0;
+  max-width: 68ch;
+}
+p:last-child { margin-bottom: 0; }
+
+.lead-text {
+  font-size: var(--subhead-size);
+  color: var(--on-surface-variant);
+  max-width: 68ch;
+  line-height: 1.45;
+  margin-bottom: var(--space-md);
+}
+.hint-text {
+  font-size: 0.875rem;
+  color: var(--on-surface-variant);
+  margin-bottom: var(--space-sm);
+  display: block;
+  max-width: 65ch;
+}
+.meta-caption {
+  font-size: var(--label-size);
+  color: var(--on-surface-variant);
+}
+
+/* Treatment 1: Heavy top index rule & square step badges */
+.index-header {
+  border-top: var(--top-index-rule);
+  border-bottom: 1px solid var(--on-surface);
+  padding: var(--space-sm) 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-sm);
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: var(--label-size);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: var(--space-lg);
+}
+
+.step-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 var(--space-xs);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 800;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.step-badge--done {
+  background: var(--positive);
+  color: var(--on-primary);
+}
+
+/* Status tags */
+.status-tag {
+  display: inline-block;
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: var(--label-size);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--rounded-full);
+}
+.status-tag--positive {
+  background: var(--positive-container);
+  color: var(--positive);
+}
+.status-tag--warning {
+  background: var(--warning-container);
+  color: var(--warning);
+}
+.status-tag--error {
+  background: var(--error-container);
+  color: var(--error);
+}
+
+/* Treatment 2: Inset blue rule */
+.inset {
+  border-left: var(--inset-rule);
+  background: var(--surface-container-low);
+  padding: var(--space-md) var(--space-lg);
+  margin-bottom: var(--space-lg);
+}
+.inset--warning {
+  border-left: var(--warning-rule);
+  background: var(--surface-container-low);
+}
+.inset--error {
+  border-left: var(--error-rule);
+  background: var(--surface-container-low);
+}
+.inset--positive {
+  border-left: var(--positive-rule);
+  background: var(--surface-container-low);
+}
+
+/* Treatment 3: Grounded action buttons */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: var(--body-size);
+  line-height: 1.2;
+  min-height: 44px;
+  background: var(--primary);
+  color: var(--on-primary);
+  border: 0;
+  border-radius: var(--rounded);
+  padding: var(--space-sm) var(--space-md);
+  box-shadow: var(--button-ground);
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color var(--dur-micro) var(--ease-in-out), transform var(--dur-micro) var(--ease-out);
+}
+.button:hover:not(:disabled) {
+  background: var(--on-primary-container);
+}
+.button:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+.button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.button--secondary {
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+  box-shadow: var(--button-ground-secondary);
+}
+.button--secondary:hover:not(:disabled) {
+  background: var(--surface-container-high);
+}
+.button--compact {
+  min-height: 44px;
+  padding: var(--space-xs) var(--space-md);
+  font-size: 0.875rem;
+}
+
+/* Treatment 4: Yellow focus */
+.button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+.step-nav-btn:focus-visible,
+.choice-card:focus-visible,
+.tool-tab-btn:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 0;
+  box-shadow: var(--focus-bar);
+}
+
+/* Utility & Preset Strip */
+.preset-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) 0 var(--space-md) 0;
+  border-bottom: 1px solid var(--outline-variant);
+  margin-bottom: var(--space-md);
+}
+.preset-label {
+  font-weight: 700;
+  font-size: 0.875rem;
+  color: var(--on-surface);
+  margin-right: var(--space-xs);
+}
+
+/* 9-Step Progress Nav */
+.stepper-shell {
+  margin-bottom: var(--space-lg);
+}
+.stepper-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-sm);
+}
+.stepper-grid {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: var(--space-xs);
+}
+.step-nav-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  min-height: 58px;
+  padding: var(--space-sm);
+  background: var(--surface-container-low);
+  border: 2px solid var(--outline-variant);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-in-out);
+}
+.step-nav-btn:hover {
+  background: var(--surface-container);
+  border-color: var(--on-surface);
+}
+.step-nav-btn[aria-current="step"] {
+  background: var(--background);
+  border: 2px solid var(--primary);
+  border-top: 5px solid var(--primary);
+}
+.step-nav-btn.is-complete .step-nav-num {
+  background: var(--positive);
+}
+.step-nav-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 var(--space-xs);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 800;
+  font-size: var(--label-size);
+  font-variant-numeric: tabular-nums;
+}
+.step-nav-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--on-surface);
+}
+
+/* Primary 2-Column Workspace Layout */
+.workspace-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--space-xl);
+  align-items: start;
+}
+
+/* Step Container */
+.step-section {
+  display: none;
+}
+.step-section.is-active {
+  display: block;
+}
+.step-heading-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-md);
+  margin-bottom: var(--space-md);
+  padding-bottom: var(--space-md);
+  border-bottom: 2px solid var(--on-surface);
+}
+.step-heading-row .step-badge {
+  width: 36px;
+  height: 36px;
+  font-size: 1rem;
+  margin-top: var(--space-xs);
+}
+
+/* Form Controls */
+.field-group {
+  margin-bottom: var(--space-lg);
+}
+.field-group--error {
+  border-left: var(--error-rule);
+  padding-left: var(--space-md);
+}
+.field-label {
+  display: block;
+  font-weight: 700;
+  font-size: var(--body-size);
+  color: var(--on-surface);
+  margin-bottom: var(--space-xs);
+}
+.text-input,
+.text-area,
+.select-input {
+  width: 100%;
+  font-family: var(--font-body);
+  font-size: var(--body-size);
+  color: var(--on-surface);
+  background: var(--background);
+  border: 2px solid var(--outline);
+  border-radius: var(--rounded);
+  padding: var(--space-sm) var(--space-md);
+  min-height: 44px;
+}
+.select-input {
+  padding-right: var(--space-xl);
+}
+.text-area {
+  min-height: 88px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+/* Selectable Choice Cards (Radio/Branch Cards) */
+.choice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+}
+.choice-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-xs);
+  padding: var(--space-md);
+  background: var(--background);
+  border: 2px solid var(--outline);
+  text-align: left;
+  font-family: var(--font-body);
+  color: var(--on-surface);
+  cursor: pointer;
+  min-height: 44px;
+  transition: background-color var(--dur-micro) var(--ease-in-out);
+}
+.choice-card:hover {
+  background: var(--surface-container-low);
+}
+.choice-card[aria-pressed="true"] {
+  background: var(--surface-container-low);
+  border-left: 6px solid var(--tertiary);
+  box-shadow: inset 0 0 0 1px var(--on-surface);
+}
+.choice-card-title {
+  font-weight: 800;
+  font-size: var(--subhead-size);
+  color: var(--on-surface);
+}
+.choice-card-sub {
+  font-size: 0.875rem;
+  color: var(--on-surface-variant);
+  line-height: 1.4;
+}
+
+/* Checkboxes */
+.check-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: var(--space-sm);
+  margin-bottom: var(--space-lg);
+}
+.check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--surface-container-low);
+  border: 1px solid var(--outline-variant);
+  cursor: pointer;
+  min-height: 44px;
+}
+.check-item input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  flex-shrink: 0;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+.check-item-label {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--on-surface);
+}
+
+/* Pyramid & Visual Panels */
+.visual-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: var(--space-lg);
+  align-items: start;
+  margin-bottom: var(--space-lg);
+}
+.svg-frame {
+  background: var(--surface-container-low);
+  border: 1px solid var(--outline-variant);
+  padding: var(--space-md);
+}
+.svg-caption {
+  font-size: var(--label-size);
+  color: var(--on-surface-variant);
+  margin-top: var(--space-sm);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Seesaw Sliders */
+.balancer-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-lg);
+  margin-bottom: var(--space-lg);
+}
+.balancer-panel {
+  border-top: 4px solid var(--primary);
+  background: var(--surface-container-low);
+  padding: var(--space-md);
+}
+.balancer-panel--practice {
+  border-top-color: var(--data-2);
+}
+.balancer-panel--capacity {
+  border-top-color: var(--data-3);
+  grid-column: 1 / -1;
+}
+.slider-row {
+  margin-bottom: var(--space-md);
+}
+.slider-row:last-child { margin-bottom: 0; }
+.slider-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-xs);
+}
+.slider-val {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--primary);
+}
+.range-input {
+  width: 100%;
+  min-height: 36px;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+/* Key Figure Row (Handbook style) */
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+}
+.kpi-tile {
+  border-left: var(--inset-rule);
+  background: var(--surface-container-low);
+  padding: var(--space-sm) var(--space-md);
+}
+.kpi-label {
+  font-size: var(--label-size);
+  font-weight: 700;
+  color: var(--on-surface-variant);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.kpi-value {
+  font-size: var(--headline-size);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--on-surface);
+  margin: var(--space-xs) 0;
+}
+
+/* Tool Tabs (Step 5) */
+.tool-tab-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+.tool-tab-btn {
+  min-height: 44px;
+  padding: var(--space-xs) var(--space-md);
+  background: var(--surface-container-low);
+  border: 2px solid var(--outline-variant);
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 0.875rem;
+  color: var(--on-surface);
+  cursor: pointer;
+}
+.tool-tab-btn[aria-selected="true"] {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+}
+
+/* Tables (Handbook style: no vertical borders, hairline under rows) */
+.handbook-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: var(--space-lg);
+}
+.handbook-table th {
+  text-align: left;
+  font-weight: 700;
+  padding: var(--space-sm) var(--space-sm) var(--space-sm) 0;
+  border-bottom: 2px solid var(--on-surface);
+  font-size: 0.875rem;
+}
+.handbook-table td {
+  padding: var(--space-sm) var(--space-sm) var(--space-sm) 0;
+  border-bottom: 1px solid var(--outline-variant);
+  vertical-align: top;
+  font-size: 0.9375rem;
+}
+.handbook-table td.summary-key {
+  font-weight: 700;
+  width: 34%;
+  color: var(--on-surface);
+}
+.handbook-table td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Step Navigation Footer */
+.step-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+  padding-top: var(--space-lg);
+  margin-top: var(--space-lg);
+  border-top: 2px solid var(--outline-variant);
+}
+
+/* Aside Live Dossier */
+.dossier-aside {
+  border-top: 6px solid var(--primary);
+  background: var(--surface-container-low);
+  padding: var(--space-md);
+}
+.dossier-block {
+  padding: var(--space-sm) 0;
+  border-bottom: 1px solid var(--outline-variant);
+}
+.dossier-block:last-child {
+  border-bottom: 0;
+}
+.dossier-k {
+  font-size: var(--label-size);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--on-surface-variant);
+  margin-bottom: var(--space-xs);
+}
+.dossier-v {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--on-surface);
+  word-break: break-word;
+}
+.progress-track {
+  width: 100%;
+  height: 12px;
+  background: var(--surface-container-high);
+  margin: var(--space-sm) 0;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--tertiary);
+  width: 0%;
+  transition: width var(--dur-short) var(--ease-out);
+}
+
+/* Inline feedback message */
+.inline-msg {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--positive);
+  min-height: 1.25rem;
+}
+
+/* SVG diagram classes */
+.svg-beam {
+  transition: transform var(--dur-short) var(--ease-out);
+  transform-origin: 220px 145px;
+}
+
+/* Container query for adaptive cards */
+.card-wrapper {
+  container-type: inline-size;
+}
+@container (max-width: 480px) {
+  .visual-split,
+  .balancer-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Print stylesheet for Step 9 output */
+@media print {
+  .index-header,
+  .preset-bar,
+  .stepper-shell,
+  .dossier-aside,
+  .step-actions,
+  .no-print {
+    display: none !important;
+  }
+  .workspace-grid {
+    display: block;
+  }
+  .step-section {
+    display: none !important;
+  }
+  #step-panel-9 {
+    display: block !important;
+  }
+  body {
+    background: var(--background);
+    color: var(--on-surface);
+    padding: 0;
+  }
+}
+
+/* Responsive breakpoint */
+@media (max-width: 900px) {
+  .stepper-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .workspace-grid {
+    grid-template-columns: 1fr;
+  }
+  .visual-split,
+  .balancer-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .page-grid {
+    padding: var(--space-md);
+    grid-template-columns: 1fr;
+  }
+  .stepper-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .step-nav-title {
+    font-size: 0.6875rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+<div class="page-grid">
+
+  <!-- Top Index Rule -->
+  <header>
+    <div class="index-header">
+      <span>Hopscotch 4 • Literature Review Design</span>
+      <span>Interactive Research Methods Lab (IRML)</span>
+    </div>
+    <h1>Preliminary Literature Review &amp; Topic Designer</h1>
+    <p class="lead-text">A step-by-step interactive decision workspace to position your inquiry, structure and balance your research topic, calibrate search scope, route your methodological question, and export a complete literature review plan.</p>
+    <p class="meta-caption">Adapted from the Hopscotch 4 module by Dr. Olga Koz and Dr. Iván Jorrín-Abellán (IRML Evidence Synthesis Series).</p>
+
+    <!-- Presets & Quick Reset -->
+    <div class="preset-bar no-print">
+      <span class="preset-label">Sample Topics:</span>
+      <button type="button" class="button button--secondary button--compact" onclick="loadSample('multimedia')">Interactive Multimedia (Ch. 2.5)</button>
+      <button type="button" class="button button--secondary button--compact" onclick="loadSample('retention')">Teacher Retention (Table 2.5.-1)</button>
+      <button type="button" class="button button--secondary button--compact" id="btn-reset-all" onclick="handleResetClick(this)">Reset All Inputs</button>
+      <span id="preset-status" class="inline-msg" aria-live="polite"></span>
+    </div>
+  </header>
+
+  <!-- 9-Step Progress Strip -->
+  <nav class="stepper-shell no-print" aria-label="Hopscotch 9-step literature review progress">
+    <div class="stepper-meta">
+      <span id="step-counter-label" class="status-tag">Step 1 of 9</span>
+      <span id="completion-summary" class="meta-caption">0 of 8 design steps completed</span>
+    </div>
+    <div class="stepper-grid" id="stepper-grid">
+      <button type="button" class="step-nav-btn" data-step="1" aria-current="step" onclick="goToStep(1)">
+        <span class="step-nav-num">01</span>
+        <span class="step-nav-title">Positionality</span>
+      </button>
+      <button type="button" class="step-nav-btn" data-step="2" onclick="goToStep(2)">
+        <span class="step-nav-num">02</span>
+        <span class="step-nav-title">Purpose</span>
+      </button>
+      <button type="button" class="step-nav-btn" data-step="3" onclick="goToStep(3)">
+        <span class="step-nav-num">03</span>
+        <span class="step-nav-title">Topic Pyramid</span>
+      </button>
+      <button type="button" class="step-nav-btn" data-step="4" onclick="goToStep(4)">
+        <span class="step-nav-num">04</span>
+        <span class="step-nav-title">Seesaw Model</span>
+      </button>
+      <button type="button" class="step-nav-btn" data-step="5" onclick="goToStep(5)">
+        <span class="step-nav-num">05</span>
+        <span class="step-nav-title">Vocabulary</span>
+      </button>
+      <button type="button" class="step-nav-btn" data-step="6" onclick="goToStep(6)">
+        <span class="step-nav-num">06</span>
+        <span class="step-nav-title">Scope Tree</span>
+      </button>
+      <button type="button" class="step-nav-btn" data-step="7" onclick="goToStep(7)">
+        <span class="step-nav-num">07</span>
+        <span class="step-nav-title">Method Router</span>
+      </button>
+      <button type="button" class="step-nav-btn" data-step="8" onclick="goToStep(8)">
+        <span class="step-nav-num">08</span>
+        <span class="step-nav-title">AI Guardrails</span>
+      </button>
+      <button type="button" class="step-nav-btn" data-step="9" onclick="goToStep(9)">
+        <span class="step-nav-num">09</span>
+        <span class="step-nav-title">Export Plan</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Workspace -->
+  <main class="workspace-grid">
+
+    <!-- Left Column: Active Step Panels -->
+    <div class="card-wrapper">
+
+      <!-- STEP 1: Researcher Positionality -->
+      <section id="step-panel-1" class="step-section is-active" aria-labelledby="heading-step-1">
+        <div class="step-heading-row">
+          <span class="step-badge">1</span>
+          <div>
+            <h2 id="heading-step-1">Researcher Positionality</h2>
+            <span class="meta-caption">Identify who you are in relation to the knowledge you are reviewing.</span>
+          </div>
+        </div>
+
+        <div class="inset">
+          <p><strong>Role of the preliminary review:</strong> How you scan and evaluate the literature depends on your positionality and access to scientific knowledge. Are you building foundational fluency, locating a scholarly gap, or solving a local problem?</p>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Select your primary positionality</span>
+          <div class="choice-grid" role="group" aria-label="Researcher positionality">
+            <button type="button" class="choice-card" id="pos-learner" aria-pressed="false" onclick="setPositionality('Learner')">
+              <span class="choice-card-title">A Learner</span>
+              <span class="choice-card-sub">“I am learning about the topic.” Focus on conceptual clarity and disciplinary terminology.</span>
+            </button>
+            <button type="button" class="choice-card" id="pos-researcher" aria-pressed="false" onclick="setPositionality('Researcher')">
+              <span class="choice-card-title">A Researcher</span>
+              <span class="choice-card-sub">“I am researching the subject.” Focus on latest empirical studies and justifying a research gap.</span>
+            </button>
+            <button type="button" class="choice-card" id="pos-practitioner" aria-pressed="false" onclick="setPositionality('Practitioner')">
+              <span class="choice-card-title">A Practitioner</span>
+              <span class="choice-card-sub">“I am solving a problem.” Scholar-practitioner focusing on applied issues and local needs.</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="positionality-guidance" class="inset" aria-live="polite">
+          <p>Select a role above to receive tailored preliminary literature review guidance.</p>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="input-discipline-focus">Initial Interest or Curiosity Statement</label>
+          <span class="hint-text">Briefly describe what sparked your interest or the practical issue you want to explore.</span>
+          <textarea id="input-discipline-focus" class="text-area" oninput="updateTextField('curiosity', this.value)"></textarea>
+        </div>
+
+        <div class="step-actions">
+          <button type="button" class="button" onclick="goToStep(2)">Continue to Step 2: Purpose &amp; Context</button>
+        </div>
+      </section>
+
+      <!-- STEP 2: Review Purpose & Context -->
+      <section id="step-panel-2" class="step-section" aria-labelledby="heading-step-2">
+        <div class="step-heading-row">
+          <span class="step-badge">2</span>
+          <div>
+            <h2 id="heading-step-2">Review Purpose &amp; Context</h2>
+            <span class="meta-caption">Situate where your literature review lives and what it must accomplish.</span>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Where is this literature review situated?</span>
+          <div class="choice-grid" role="group" aria-label="Review context">
+            <button type="button" class="choice-card" id="ctx-writing" aria-pressed="false" onclick="setReviewContext('Writing Assignment')">
+              <span class="choice-card-title">Writing Assignment</span>
+              <span class="choice-card-sub">Course paper, synthesis essay, or college research assignment.</span>
+            </button>
+            <button type="button" class="choice-card" id="ctx-design" aria-pressed="false" onclick="setReviewContext('Research Design')">
+              <span class="choice-card-title">Research Design</span>
+              <span class="choice-card-sub">Thesis, dissertation proposal, or empirical study framing.</span>
+            </button>
+            <button type="button" class="choice-card" id="ctx-applied" aria-pressed="false" onclick="setReviewContext('Applied Project')">
+              <span class="choice-card-title">Applied Project</span>
+              <span class="choice-card-sub">Capstone, action research, or evidence-based workplace intervention.</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="select-situated-detail">Specific Deliverable Format</label>
+          <select id="select-situated-detail" class="select-input" onchange="updateTextField('situatedDetail', this.value)">
+            <option value="">Select format…</option>
+            <option value="Part of a writing assignment">Part of a writing assignment</option>
+            <option value="Part of a college research assignment">Part of a college research assignment</option>
+            <option value="Part of a research design / proposal">Part of a research design / proposal</option>
+            <option value="Part of an empirical research study">Part of an empirical research study</option>
+            <option value="Stand-alone literature review study">Stand-alone literature review study</option>
+            <option value="Applied project or local problem-solving plan">Applied project or local problem-solving plan</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Select all purposes that apply to your review</span>
+          <span class="hint-text">From Steps in Preliminary Review: check the outcomes your scan must support.</span>
+          <div class="check-grid" id="purposes-grid">
+            <label class="check-item"><input type="checkbox" value="Develop a research topic" onchange="togglePurpose(this)"><span class="check-item-label">Develop a research topic</span></label>
+            <label class="check-item"><input type="checkbox" value="Find research gaps" onchange="togglePurpose(this)"><span class="check-item-label">Find research gaps</span></label>
+            <label class="check-item"><input type="checkbox" value="Learn about the topic" onchange="togglePurpose(this)"><span class="check-item-label">Learn about the topic</span></label>
+            <label class="check-item"><input type="checkbox" value="Frame the proposed study" onchange="togglePurpose(this)"><span class="check-item-label">Frame the proposed study</span></label>
+            <label class="check-item"><input type="checkbox" value="Prepare for a research design" onchange="togglePurpose(this)"><span class="check-item-label">Prepare for a research design</span></label>
+            <label class="check-item"><input type="checkbox" value="Prepare for an applied project" onchange="togglePurpose(this)"><span class="check-item-label">Prepare for an applied project</span></label>
+            <label class="check-item"><input type="checkbox" value="Solve a real-life problem" onchange="togglePurpose(this)"><span class="check-item-label">Solve a real-life problem</span></label>
+          </div>
+        </div>
+
+        <div class="step-actions">
+          <button type="button" class="button button--secondary" onclick="goToStep(1)">Back to Step 1</button>
+          <button type="button" class="button" onclick="goToStep(3)">Continue to Step 3: Topic Pyramid</button>
+        </div>
+      </section>
+
+      <!-- STEP 3: Topic Structure Pyramid -->
+      <section id="step-panel-3" class="step-section" aria-labelledby="heading-step-3">
+        <div class="step-heading-row">
+          <span class="step-badge">3</span>
+          <div>
+            <h2 id="heading-step-3">Topic Structure Pyramid</h2>
+            <span class="meta-caption">Narrow and restructure a broad interest into five core elements (Chapter 2.5).</span>
+          </div>
+        </div>
+
+        <div class="visual-split">
+          <!-- Interactive SVG Pyramid -->
+          <div class="svg-frame">
+            <svg viewBox="0 0 360 300" width="100%" role="img" aria-label="Five-tier Topic Structure Pyramid from Disciplinary Domain at the base to Setting at the apex">
+              <!-- Tier 5: Setting (Apex) -->
+              <polygon id="pyr-tier-5" points="180,18 140,70 220,70" fill="var(--primary)" stroke="var(--background)" stroke-width="2"></polygon>
+              <text x="180" y="56" text-anchor="middle" fill="var(--on-primary)" font-size="11" font-weight="800">5. SETTING</text>
+
+              <!-- Tier 4: Population -->
+              <polygon id="pyr-tier-4" points="140,72 220,72 252,124 108,124" fill="var(--tertiary)" stroke="var(--background)" stroke-width="2"></polygon>
+              <text x="180" y="103" text-anchor="middle" fill="var(--on-primary)" font-size="12" font-weight="800">4. POPULATION / SAMPLE</text>
+
+              <!-- Tier 3: Problem / Relationship -->
+              <polygon id="pyr-tier-3" points="108,126 252,126 284,178 76,178" fill="var(--data-3)" stroke="var(--background)" stroke-width="2"></polygon>
+              <text x="180" y="157" text-anchor="middle" fill="var(--on-primary)" font-size="12" font-weight="800">3. PROBLEM / RELATIONSHIP</text>
+
+              <!-- Tier 2: Key Concepts -->
+              <polygon id="pyr-tier-2" points="76,180 284,180 316,232 44,232" fill="var(--data-2)" stroke="var(--background)" stroke-width="2"></polygon>
+              <text x="180" y="211" text-anchor="middle" fill="var(--on-primary)" font-size="12" font-weight="800">2. KEY CONCEPTS (2–4)</text>
+
+              <!-- Tier 1: Disciplinary Domain (Base) -->
+              <polygon id="pyr-tier-1" points="44,234 316,234 348,286 12,286" fill="var(--surface-container-high)" stroke="var(--on-surface)" stroke-width="2"></polygon>
+              <text x="180" y="265" text-anchor="middle" fill="var(--on-surface)" font-size="12" font-weight="800">1. DISCIPLINARY DOMAIN</text>
+            </svg>
+            <div class="svg-caption">Figure 2.5.-2 • Narrowing from Domain Base to Specific Setting</div>
+          </div>
+
+          <!-- 5 Pyramid Inputs -->
+          <div>
+            <div class="field-group">
+              <label class="field-label" for="pyr-domain">1. Disciplinary Domain / Science Branch</label>
+              <input type="text" id="pyr-domain" class="text-input" oninput="updatePyramid('domain', this.value)">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="pyr-concepts">2. Key Concepts or Variables (2–4 focused terms)</label>
+              <input type="text" id="pyr-concepts" class="text-input" oninput="updatePyramid('concepts', this.value)">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="pyr-problem">3. Problem, Relationship, or Phenomenon</label>
+              <input type="text" id="pyr-problem" class="text-input" oninput="updatePyramid('problem', this.value)">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="pyr-population">4. Population / Narrowed Sample</label>
+              <input type="text" id="pyr-population" class="text-input" oninput="updatePyramid('population', this.value)">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="pyr-setting">5. Specific Setting (Location / Environment)</label>
+              <input type="text" id="pyr-setting" class="text-input" oninput="updatePyramid('setting', this.value)">
+            </div>
+          </div>
+        </div>
+
+        <div class="inset inset--positive" aria-live="polite">
+          <span class="status-tag status-tag--positive">Live Synthesized Topic Statement</span>
+          <p id="topic-synthesis-preview" style="margin-top: var(--space-sm); font-weight: 700;">Fill in the five pyramid tiers above to assemble your structured research topic.</p>
+        </div>
+
+        <div class="step-actions">
+          <button type="button" class="button button--secondary" onclick="goToStep(2)">Back to Step 2</button>
+          <button type="button" class="button" onclick="goToStep(4)">Continue to Step 4: Seesaw Model</button>
+        </div>
+      </section>
+
+      <!-- STEP 4: The Seesaw Model (Research Topic Balancer) -->
+      <section id="step-panel-4" class="step-section" aria-labelledby="heading-step-4">
+        <div class="step-heading-row">
+          <span class="step-badge">4</span>
+          <div>
+            <h2 id="heading-step-4">The Seesaw Model: Research Topic Balancer</h2>
+            <span class="meta-caption">Balance scholarly rigor against practical relevance on your researcher foundation.</span>
+          </div>
+        </div>
+
+        <p>Developing an effective topic—especially for applied research—requires continual movement between established scholarly literature and real-world practice, supported at the base by your individual skills, knowledge, positionality, and objectives.</p>
+
+        <!-- SVG Seesaw Visual -->
+        <div class="svg-frame" style="margin-bottom: var(--space-lg);">
+          <svg viewBox="0 0 440 210" width="100%" role="img" aria-label="Interactive Seesaw balancing Literature Rigor on the left and Practice Relevance on the right over the Researcher Capacity fulcrum">
+            <!-- Ground Line -->
+            <line x1="20" y1="192" x2="420" y2="192" stroke="var(--on-surface)" stroke-width="2"></line>
+            <!-- Foundation Base: Researcher Capacity -->
+            <polygon points="175,192 265,192 220,145" fill="var(--data-3)" stroke="var(--on-surface)" stroke-width="2"></polygon>
+            <text x="220" y="182" text-anchor="middle" fill="var(--on-primary)" font-size="11" font-weight="800" id="svg-cap-label">CAPACITY 3.0</text>
+
+            <!-- Rotating Seesaw Beam -->
+            <g id="seesaw-beam" class="svg-beam">
+              <rect x="45" y="138" width="350" height="10" fill="var(--on-surface)"></rect>
+              <!-- Left Pan: Literature Rigor -->
+              <rect x="48" y="88" width="108" height="50" fill="var(--primary)" stroke="var(--on-surface)" stroke-width="2"></rect>
+              <text x="102" y="108" text-anchor="middle" fill="var(--on-primary)" font-size="10" font-weight="700">LITERATURE</text>
+              <text x="102" y="128" text-anchor="middle" fill="var(--on-primary)" font-size="16" font-weight="800" id="svg-lit-score">3.0</text>
+
+              <!-- Right Pan: Practice Relevance -->
+              <rect x="284" y="88" width="108" height="50" fill="var(--data-2)" stroke="var(--on-surface)" stroke-width="2"></rect>
+              <text x="338" y="108" text-anchor="middle" fill="var(--on-primary)" font-size="10" font-weight="700">PRACTICE</text>
+              <text x="338" y="128" text-anchor="middle" fill="var(--on-primary)" font-size="16" font-weight="800" id="svg-prac-score">3.0</text>
+            </g>
+          </svg>
+          <div class="svg-caption">Seesaw Equilibrium • Left: Literature (Rigor) • Right: Practice (Relevance) • Base: Researcher Factors</div>
+        </div>
+
+        <!-- KPI Readout Row -->
+        <div class="kpi-row">
+          <div class="kpi-tile">
+            <div class="kpi-label">1. Literature Rigor</div>
+            <div class="kpi-value" id="kpi-lit-avg">3.0 / 5</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="kpi-label">2. Practice Relevance</div>
+            <div class="kpi-value" id="kpi-prac-avg">3.0 / 5</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="kpi-label">3. Researcher Capacity</div>
+            <div class="kpi-value" id="kpi-cap-avg">3.0 / 5</div>
+          </div>
+        </div>
+
+        <div id="seesaw-verdict-box" class="inset" aria-live="polite">
+          <span id="seesaw-status-tag" class="status-tag">Status: Evaluating…</span>
+          <p id="seesaw-verdict-text" style="margin-top: var(--space-sm); font-weight: 600;"></p>
+        </div>
+
+        <!-- Sliders -->
+        <div class="balancer-grid">
+          <div class="balancer-panel">
+            <h3 style="margin-bottom: var(--space-md);">1. Literature (Rigor)</h3>
+            <div class="slider-row">
+              <div class="slider-header">
+                <label class="field-label" for="slider-lit-resources" style="margin:0;">Access to Resources</label>
+                <span class="slider-val" id="val-lit-resources">3</span>
+              </div>
+              <input type="range" id="slider-lit-resources" class="range-input" min="1" max="5" step="1" value="3" oninput="updateSeesaw('litResources', this.value)">
+            </div>
+            <div class="slider-row">
+              <div class="slider-header">
+                <label class="field-label" for="slider-lit-theory" style="margin:0;">Knowledge / Theory</label>
+                <span class="slider-val" id="val-lit-theory">3</span>
+              </div>
+              <input type="range" id="slider-lit-theory" class="range-input" min="1" max="5" step="1" value="3" oninput="updateSeesaw('litTheory', this.value)">
+            </div>
+            <div class="slider-row">
+              <div class="slider-header">
+                <label class="field-label" for="slider-lit-gap" style="margin:0;">Clarity of Knowledge Gap</label>
+                <span class="slider-val" id="val-lit-gap">3</span>
+              </div>
+              <input type="range" id="slider-lit-gap" class="range-input" min="1" max="5" step="1" value="3" oninput="updateSeesaw('litGap', this.value)">
+            </div>
+          </div>
+
+          <div class="balancer-panel balancer-panel--practice">
+            <h3 style="margin-bottom: var(--space-md);">2. Practice (Relevance)</h3>
+            <div class="slider-row">
+              <div class="slider-header">
+                <label class="field-label" for="slider-prac-problem" style="margin:0;">The Practical Problem</label>
+                <span class="slider-val" id="val-prac-problem">3</span>
+              </div>
+              <input type="range" id="slider-prac-problem" class="range-input" min="1" max="5" step="1" value="3" oninput="updateSeesaw('pracProblem', this.value)">
+            </div>
+            <div class="slider-row">
+              <div class="slider-header">
+                <label class="field-label" for="slider-prac-data" style="margin:0;">Access to Primary Data</label>
+                <span class="slider-val" id="val-prac-data">3</span>
+              </div>
+              <input type="range" id="slider-prac-data" class="range-input" min="1" max="5" step="1" value="3" oninput="updateSeesaw('pracData', this.value)">
+            </div>
+            <div class="slider-row">
+              <div class="slider-header">
+                <label class="field-label" for="slider-prac-context" style="margin:0;">Real-World Experience &amp; Need</label>
+                <span class="slider-val" id="val-prac-context">3</span>
+              </div>
+              <input type="range" id="slider-prac-context" class="range-input" min="1" max="5" step="1" value="3" oninput="updateSeesaw('pracContext', this.value)">
+            </div>
+          </div>
+
+          <div class="balancer-panel balancer-panel--capacity">
+            <h3 style="margin-bottom: var(--space-md);">3. Researcher Capacity (Foundation Base)</h3>
+            <div class="choice-grid" style="margin-bottom:0;">
+              <div class="slider-row">
+                <div class="slider-header">
+                  <label class="field-label" for="slider-cap-skills" style="margin:0;">Prior Knowledge &amp; Method Skills</label>
+                  <span class="slider-val" id="val-cap-skills">3</span>
+                </div>
+                <input type="range" id="slider-cap-skills" class="range-input" min="1" max="5" step="1" value="3" oninput="updateSeesaw('capSkills', this.value)">
+              </div>
+              <div class="slider-row">
+                <div class="slider-header">
+                  <label class="field-label" for="slider-cap-align" style="margin:0;">Curiosity, Positionality &amp; Objectives</label>
+                  <span class="slider-val" id="val-cap-align">3</span>
+                </div>
+                <input type="range" id="slider-cap-align" class="range-input" min="1" max="5" step="1" value="3" oninput="updateSeesaw('capAlign', this.value)">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-actions">
+          <button type="button" class="button button--secondary" onclick="goToStep(3)">Back to Step 3</button>
+          <button type="button" class="button" onclick="goToStep(5)">Continue to Step 5: Vocabulary Lookup</button>
+        </div>
+      </section>
+
+      <!-- STEP 5: Vocabulary & Thesaurus Lookup -->
+      <section id="step-panel-5" class="step-section" aria-labelledby="heading-step-5">
+        <div class="step-heading-row">
+          <span class="step-badge">5</span>
+          <div>
+            <h2 id="heading-step-5">Vocabulary &amp; Thesaurus Lookup</h2>
+            <span class="meta-caption">Learn the “language” of your discipline using reference handbooks, thesauri, and mapping tools.</span>
+          </div>
+        </div>
+
+        <p>Inspect each recommended discovery tool below, check off the sources you plan to consult, and record the controlled vocabulary terms you uncover.</p>
+
+        <div class="tool-tab-row" role="tablist" aria-label="Discovery and vocabulary tools">
+          <button type="button" class="tool-tab-btn" role="tab" aria-selected="true" onclick="selectVocabTool('handbooks', this)">Research Handbooks</button>
+          <button type="button" class="tool-tab-btn" role="tab" aria-selected="false" onclick="selectVocabTool('thesauri', this)">Disciplinary Thesauri</button>
+          <button type="button" class="tool-tab-btn" role="tab" aria-selected="false" onclick="selectVocabTool('gale', this)">Gale Topic Finder</button>
+          <button type="button" class="tool-tab-btn" role="tab" aria-selected="false" onclick="selectVocabTool('okm', this)">Open Knowledge Maps</button>
+          <button type="button" class="tool-tab-btn" role="tab" aria-selected="false" onclick="selectVocabTool('paperguide', this)">Paperguide</button>
+        </div>
+
+        <div id="vocab-tool-detail" class="inset" aria-live="polite"></div>
+
+        <div class="field-group">
+          <span class="field-label">Check the tools you are using in your preliminary search</span>
+          <div class="check-grid" id="vocab-tools-checks">
+            <label class="check-item"><input type="checkbox" value="Research Handbooks & Reviews" onchange="toggleVocabSource(this)"><span class="check-item-label">Research Handbooks &amp; Reviews</span></label>
+            <label class="check-item"><input type="checkbox" value="Disciplinary Thesauri & Subject Directories" onchange="toggleVocabSource(this)"><span class="check-item-label">Disciplinary Thesauri &amp; Subject Directories</span></label>
+            <label class="check-item"><input type="checkbox" value="Gale Topic Finder" onchange="toggleVocabSource(this)"><span class="check-item-label">Gale Topic Finder</span></label>
+            <label class="check-item"><input type="checkbox" value="Open Knowledge Maps" onchange="toggleVocabSource(this)"><span class="check-item-label">Open Knowledge Maps</span></label>
+            <label class="check-item"><input type="checkbox" value="Paperguide" onchange="toggleVocabSource(this)"><span class="check-item-label">Paperguide</span></label>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="input-everyday-terms">Initial Everyday Terms</label>
+          <input type="text" id="input-everyday-terms" class="text-input" oninput="updateTextField('everydayTerms', this.value)">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="input-controlled-terms">Controlled Vocabulary / Thesaurus Descriptors</label>
+          <span class="hint-text">Expert terms, subject headings, or synonyms discovered via thesauri, Open Knowledge Maps, or handbooks.</span>
+          <textarea id="input-controlled-terms" class="text-area" oninput="updateTextField('controlledTerms', this.value)"></textarea>
+        </div>
+
+        <div class="step-actions">
+          <button type="button" class="button button--secondary" onclick="goToStep(4)">Back to Step 4</button>
+          <button type="button" class="button" onclick="goToStep(6)">Continue to Step 6: Scope Calibrator</button>
+        </div>
+      </section>
+
+      <!-- STEP 6: Literature Search Scope Calibrator -->
+      <section id="step-panel-6" class="step-section" aria-labelledby="heading-step-6">
+        <div class="step-heading-row">
+          <span class="step-badge">6</span>
+          <div>
+            <h2 id="heading-step-6">Literature Search Scope Calibrator</h2>
+            <span class="meta-caption">Branching decision tree for calibrating search breadth and setting inclusion/exclusion criteria.</span>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">What did your preliminary scan reveal?</span>
+          <div class="choice-grid" role="group" aria-label="Search scope calibration">
+            <button type="button" class="choice-card" id="scope-broad" aria-pressed="false" onclick="setScopeBranch('Too Broad')">
+              <span class="choice-card-title">Too Broad</span>
+              <span class="choice-card-sub">Found too many books or conceptual papers and few focused empirical study reports.</span>
+            </button>
+            <button type="button" class="choice-card" id="scope-narrow" aria-pressed="false" onclick="setScopeBranch('Too Narrow')">
+              <span class="choice-card-title">Too Narrow</span>
+              <span class="choice-card-sub">Finding very little research; concepts, setting, or population may be too emergent or specialized.</span>
+            </button>
+            <button type="button" class="choice-card" id="scope-balanced" aria-pressed="false" onclick="setScopeBranch('Balanced')">
+              <span class="choice-card-title">Balanced Scope</span>
+              <span class="choice-card-sub">Manageable set of empirical research studies aligned with my concepts, population, and setting.</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Branch A: Too Broad (4 Narrowing Strategies) -->
+        <div id="branch-too-broad" style="display:none;">
+          <div class="inset inset--warning">
+            <span class="status-tag status-tag--warning">Narrowing Branch (Table 2.5.-1)</span>
+            <p style="margin-top: var(--space-sm);"><strong>Example:</strong> Broad: <em>Teacher retention</em> → Narrower: <em>The role of a principal in teacher retention in urban schools: Evidence of variation from a cross-site analysis.</em></p>
+          </div>
+          <table class="handbook-table">
+            <thead>
+              <tr>
+                <th>Narrowing Strategy</th>
+                <th>Description</th>
+                <th>Your Narrowing Updates</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="summary-key">1. Concepts</td>
+                <td>Unbundle a broad construct or phenomenon into 2–3 specific concepts or variables.</td>
+                <td><input type="text" id="narrow-concepts" class="text-input" aria-label="Narrowing concepts update" oninput="updateScopeNote('narrowConcepts', this.value)"></td>
+              </tr>
+              <tr>
+                <td class="summary-key">2. Context</td>
+                <td>Limit to a specific geographic region, urban/rural setting, or organization type.</td>
+                <td><input type="text" id="narrow-context" class="text-input" aria-label="Narrowing context update" oninput="updateScopeNote('narrowContext', this.value)"></td>
+              </tr>
+              <tr>
+                <td class="summary-key">3. Population</td>
+                <td>Add specific demographic filters (age, grade level, gender, ethnic group, or occupation).</td>
+                <td><input type="text" id="narrow-population" class="text-input" aria-label="Narrowing population update" oninput="updateScopeNote('narrowPopulation', this.value)"></td>
+              </tr>
+              <tr>
+                <td class="summary-key">4. Action or Process</td>
+                <td>Specify the action or dynamic studied (e.g., impact, diffusion, adaptation, implementation).</td>
+                <td><input type="text" id="narrow-action" class="text-input" aria-label="Narrowing action or process update" oninput="updateScopeNote('narrowAction', this.value)"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Branch B: Too Narrow (4 Broadening Strategies) -->
+        <div id="branch-too-narrow" style="display:none;">
+          <div class="inset inset--warning">
+            <span class="status-tag status-tag--warning">Broadening Branch (Table 2.5.-2)</span>
+            <p style="margin-top: var(--space-sm);"><strong>Example:</strong> Narrow: <em>Effects of Dragon Ball cartoon viewing on the behavior of 2-year-olds</em> → Broader: <em>Effects of violent cartoon viewing on toddlers.</em></p>
+          </div>
+          <table class="handbook-table">
+            <thead>
+              <tr>
+                <th>Broadening Strategy</th>
+                <th>Description</th>
+                <th>Your Broadening Updates</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="summary-key">1. Setting &amp; Population</td>
+                <td>Generalize your setting or broaden the population (e.g., 1st–2nd graders → elementary students).</td>
+                <td><input type="text" id="broad-pop" class="text-input" aria-label="Broadening setting and population update" oninput="updateScopeNote('broadPop', this.value)"></td>
+              </tr>
+              <tr>
+                <td class="summary-key">2. Concepts &amp; Grey Literature</td>
+                <td>Use a disciplinary thesaurus for broader concepts, or search conference papers and grey literature.</td>
+                <td><input type="text" id="broad-concepts" class="text-input" aria-label="Broadening concepts and grey literature update" oninput="updateScopeNote('broadConcepts', this.value)"></td>
+              </tr>
+              <tr>
+                <td class="summary-key">3. Database Choice</td>
+                <td>Search academic databases in adjacent subject areas or consult a professional librarian.</td>
+                <td><input type="text" id="broad-db" class="text-input" aria-label="Broadening database choice update" oninput="updateScopeNote('broadDb', this.value)"></td>
+              </tr>
+              <tr>
+                <td class="summary-key">4. Synonyms &amp; Related Issues</td>
+                <td>Note expert terminology when reading, focus on broader constructs, or explore adjacent issues.</td>
+                <td><input type="text" id="broad-synonyms" class="text-input" aria-label="Broadening synonyms and related issues update" oninput="updateScopeNote('broadSynonyms', this.value)"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Branch C: Balanced -->
+        <div id="branch-balanced" style="display:none;">
+          <div class="inset inset--positive">
+            <span class="status-tag status-tag--positive">Ready to Proceed</span>
+            <p style="margin-top: var(--space-sm);">Your preliminary scan indicates a well-scoped topic. Document your preliminary inclusion/exclusion criteria below before drafting your research question.</p>
+          </div>
+        </div>
+
+        <!-- Inclusion / Exclusion Criteria (Step 6 from Steps_PreliminaryReview.docx) -->
+        <h3>Preliminary Inclusion &amp; Exclusion Criteria</h3>
+        <div class="choice-grid" style="margin-top: var(--space-sm);">
+          <div class="field-group" style="margin-bottom:0;">
+            <label class="field-label" for="crit-population">Population Criteria</label>
+            <input type="text" id="crit-population" class="text-input" oninput="updateTextField('critPopulation', this.value)">
+          </div>
+          <div class="field-group" style="margin-bottom:0;">
+            <label class="field-label" for="crit-setting">Location / Setting Criteria</label>
+            <input type="text" id="crit-setting" class="text-input" oninput="updateTextField('critSetting', this.value)">
+          </div>
+          <div class="field-group" style="margin-bottom:0;">
+            <label class="field-label" for="crit-timeframe">Reference Period (Timeframe)</label>
+            <input type="text" id="crit-timeframe" class="text-input" oninput="updateTextField('critTimeframe', this.value)">
+          </div>
+        </div>
+
+        <div class="step-actions">
+          <button type="button" class="button button--secondary" onclick="goToStep(5)">Back to Step 5</button>
+          <button type="button" class="button" onclick="goToStep(7)">Continue to Step 7: Method Router</button>
+        </div>
+      </section>
+
+      <!-- STEP 7: Methodological Question Router -->
+      <section id="step-panel-7" class="step-section" aria-labelledby="heading-step-7">
+        <div class="step-heading-row">
+          <span class="step-badge">7</span>
+          <div>
+            <h2 id="heading-step-7">Methodological Question Router</h2>
+            <span class="meta-caption">Route your topic into either Quantitative 2-variable reduction or Qualitative exploratory web mapping.</span>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Choose your inquiry pathway</span>
+          <div class="choice-grid" role="group" aria-label="Methodological inquiry path">
+            <button type="button" class="choice-card" id="method-quant" aria-pressed="false" onclick="setMethodPath('Quantitative')">
+              <span class="choice-card-title">Quantitative Path</span>
+              <span class="choice-card-sub">2-variable reduction: examine measurable relationships, differences, or impacts between defined variables.</span>
+            </button>
+            <button type="button" class="choice-card" id="method-qual" aria-pressed="false" onclick="setMethodPath('Qualitative')">
+              <span class="choice-card-title">Qualitative Path</span>
+              <span class="choice-card-sub">Exploratory web mapping: explore lived experiences, processes, contexts, and meanings around a phenomenon.</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Quantitative Builder -->
+        <div id="method-panel-quant" style="display:none;">
+          <div class="svg-frame" style="margin-bottom: var(--space-lg);">
+            <svg viewBox="0 0 460 110" width="100%" role="img" aria-label="Quantitative 2-variable reduction schematic">
+              <rect x="10" y="25" width="130" height="56" fill="var(--primary)" stroke="var(--on-surface)" stroke-width="2"></rect>
+              <text x="75" y="48" text-anchor="middle" fill="var(--on-primary)" font-size="10" font-weight="700">VARIABLE 1 (X)</text>
+              <text x="75" y="66" text-anchor="middle" fill="var(--on-primary)" font-size="11" font-weight="800" id="svg-quant-v1">Predictor</text>
+
+              <line x1="140" y1="53" x2="188" y2="53" stroke="var(--on-surface)" stroke-width="3"></line>
+              <polygon points="188,47 200,53 188,59" fill="var(--on-surface)"></polygon>
+              <text x="170" y="40" text-anchor="middle" fill="var(--on-surface)" font-size="10" font-weight="700" id="svg-quant-rel">Impact</text>
+
+              <rect x="200" y="25" width="130" height="56" fill="var(--data-2)" stroke="var(--on-surface)" stroke-width="2"></rect>
+              <text x="265" y="48" text-anchor="middle" fill="var(--on-primary)" font-size="10" font-weight="700">VARIABLE 2 (Y)</text>
+              <text x="265" y="66" text-anchor="middle" fill="var(--on-primary)" font-size="11" font-weight="800" id="svg-quant-v2">Outcome</text>
+
+              <rect x="345" y="25" width="105" height="56" fill="var(--surface-container-high)" stroke="var(--on-surface)" stroke-width="2"></rect>
+              <text x="397" y="48" text-anchor="middle" fill="var(--on-surface)" font-size="10" font-weight="700">BOUNDARY</text>
+              <text x="397" y="66" text-anchor="middle" fill="var(--on-surface)" font-size="10" font-weight="700">Pop. &amp; Setting</text>
+            </svg>
+            <div class="svg-caption">2-Variable Reduction • Isolating Measurable Constructs</div>
+          </div>
+
+          <div class="choice-grid">
+            <div class="field-group" style="margin-bottom:0;">
+              <label class="field-label" for="quant-var1">Independent Variable / Intervention (X)</label>
+              <input type="text" id="quant-var1" class="text-input" oninput="updateMethodField('quantVar1', this.value)">
+            </div>
+            <div class="field-group" style="margin-bottom:0;">
+              <label class="field-label" for="quant-rel">Relationship / Action</label>
+              <input type="text" id="quant-rel" class="text-input" oninput="updateMethodField('quantRel', this.value)">
+            </div>
+            <div class="field-group" style="margin-bottom:0;">
+              <label class="field-label" for="quant-var2">Dependent Variable / Outcome (Y)</label>
+              <input type="text" id="quant-var2" class="text-input" oninput="updateMethodField('quantVar2', this.value)">
+            </div>
+          </div>
+        </div>
+
+        <!-- Qualitative Builder -->
+        <div id="method-panel-qual" style="display:none;">
+          <div class="svg-frame" style="margin-bottom: var(--space-lg);">
+            <svg viewBox="0 0 460 185" width="100%" role="img" aria-label="Qualitative exploratory concept web diagram">
+              <line x1="230" y1="92" x2="95" y2="40" stroke="var(--on-surface)" stroke-width="2"></line>
+              <line x1="230" y1="92" x2="365" y2="40" stroke="var(--on-surface)" stroke-width="2"></line>
+              <line x1="230" y1="92" x2="95" y2="145" stroke="var(--on-surface)" stroke-width="2"></line>
+              <line x1="230" y1="92" x2="365" y2="145" stroke="var(--on-surface)" stroke-width="2"></line>
+
+              <!-- Center Phenomenon -->
+              <rect x="145" y="68" width="170" height="48" fill="var(--primary)" stroke="var(--on-surface)" stroke-width="2"></rect>
+              <text x="230" y="88" text-anchor="middle" fill="var(--on-primary)" font-size="10" font-weight="700">CENTRAL PHENOMENON</text>
+              <text x="230" y="104" text-anchor="middle" fill="var(--on-primary)" font-size="11" font-weight="800" id="svg-qual-center">Core Experience</text>
+
+              <!-- 4 Exploratory Dimensions -->
+              <rect x="20" y="18" width="135" height="42" fill="var(--surface-container-low)" stroke="var(--tertiary)" stroke-width="2"></rect>
+              <text x="87" y="43" text-anchor="middle" fill="var(--on-surface)" font-size="10" font-weight="700" id="svg-qual-d1">Perspectives &amp; Meaning</text>
+
+              <rect x="305" y="18" width="135" height="42" fill="var(--surface-container-low)" stroke="var(--tertiary)" stroke-width="2"></rect>
+              <text x="372" y="43" text-anchor="middle" fill="var(--on-surface)" font-size="10" font-weight="700" id="svg-qual-d2">Contextual Dynamics</text>
+
+              <rect x="20" y="124" width="135" height="42" fill="var(--surface-container-low)" stroke="var(--tertiary)" stroke-width="2"></rect>
+              <text x="87" y="149" text-anchor="middle" fill="var(--on-surface)" font-size="10" font-weight="700" id="svg-qual-d3">Process &amp; Adaptation</text>
+
+              <rect x="305" y="124" width="135" height="42" fill="var(--surface-container-low)" stroke="var(--tertiary)" stroke-width="2"></rect>
+              <text x="372" y="149" text-anchor="middle" fill="var(--on-surface)" font-size="10" font-weight="700" id="svg-qual-d4">Barriers &amp; Supports</text>
+            </svg>
+            <div class="svg-caption">Exploratory Web Mapping • Opening Contextual Dimensions Around a Phenomenon</div>
+          </div>
+
+          <div class="choice-grid">
+            <div class="field-group" style="margin-bottom:0;">
+              <label class="field-label" for="qual-phenom">Central Phenomenon</label>
+              <input type="text" id="qual-phenom" class="text-input" oninput="updateMethodField('qualPhenom', this.value)">
+            </div>
+            <div class="field-group" style="margin-bottom:0;">
+              <label class="field-label" for="qual-dim1">Exploratory Focus 1 (Meaning / Process)</label>
+              <input type="text" id="qual-dim1" class="text-input" oninput="updateMethodField('qualDim1', this.value)">
+            </div>
+            <div class="field-group" style="margin-bottom:0;">
+              <label class="field-label" for="qual-dim2">Exploratory Focus 2 (Context / Barriers)</label>
+              <input type="text" id="qual-dim2" class="text-input" oninput="updateMethodField('qualDim2', this.value)">
+            </div>
+          </div>
+        </div>
+
+        <div class="field-group" style="margin-top: var(--space-lg);">
+          <label class="field-label" for="input-research-question">Draft Preliminary Research Question(s)</label>
+          <span class="hint-text">Auto-seeded from your methodological path—refine it in your own words.</span>
+          <textarea id="input-research-question" class="text-area" oninput="updateTextField('researchQuestion', this.value)"></textarea>
+        </div>
+
+        <div class="step-actions">
+          <button type="button" class="button button--secondary" onclick="goToStep(6)">Back to Step 6</button>
+          <button type="button" class="button" onclick="goToStep(8)">Continue to Step 8: AI Guardrails</button>
+        </div>
+      </section>
+
+      <!-- STEP 8: AI Risk & Ethics Guardrails -->
+      <section id="step-panel-8" class="step-section" aria-labelledby="heading-step-8">
+        <div class="step-heading-row">
+          <span class="step-badge">8</span>
+          <div>
+            <h2 id="heading-step-8">AI Risk &amp; Ethics Guardrails</h2>
+            <span class="meta-caption">Critical limits of generative LLMs in topic development and how to safeguard academic integrity.</span>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Quick Self-Check: Do you use GPTs or generic LLMs to brainstorm your research question?</span>
+          <div class="choice-grid" role="group" aria-label="AI brainstorming usage">
+            <button type="button" class="choice-card" id="ai-poll-yes" aria-pressed="false" onclick="setAiPoll('Yes')">
+              <span class="choice-card-title">Yes</span>
+              <span class="choice-card-sub">I regularly start topic brainstorming with general chatbots.</span>
+            </button>
+            <button type="button" class="choice-card" id="ai-poll-sometimes" aria-pressed="false" onclick="setAiPoll('Sometimes')">
+              <span class="choice-card-title">Sometimes</span>
+              <span class="choice-card-sub">I use them occasionally for phrasing or idea sparks.</span>
+            </button>
+            <button type="button" class="choice-card" id="ai-poll-no" aria-pressed="false" onclick="setAiPoll('No')">
+              <span class="choice-card-title">No</span>
+              <span class="choice-card-sub">I rely on academic databases, handbooks, and advisors first.</span>
+            </button>
+          </div>
+          <div id="ai-poll-feedback" class="inset inset--error" style="display:none;" aria-live="polite"></div>
+        </div>
+
+        <table class="handbook-table">
+          <thead>
+            <tr>
+              <th>AI Risk Factor</th>
+              <th>Why It Compromises Topic Development</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="summary-key">Hallucinations &amp; Fake Citations</td>
+              <td>Generic LLMs confidently invent nonexistent studies, authors, and DOIs, and lack direct access to paywalled peer-reviewed journals.</td>
+            </tr>
+            <tr>
+              <td class="summary-key">Lack of Subject-Matter Depth</td>
+              <td>Pattern-matching lacks awareness of current scholarly debates or local practice, often yielding topics that are too broad, too narrow, or outdated.</td>
+            </tr>
+            <tr>
+              <td class="summary-key">Blind to Student Goals &amp; Positionality</td>
+              <td>Chatbots cannot genuinely understand your prior knowledge, intellectual curiosity, practical problem, or career goals the way a human advisor or librarian can.</td>
+            </tr>
+            <tr>
+              <td class="summary-key">AI Dependence &amp; Skill Erosion</td>
+              <td>Over-reliance impedes critical thinking, independent literature exploration, and organic research question formulation.</td>
+            </tr>
+            <tr>
+              <td class="summary-key">Training-Data Bias &amp; Unoriginality</td>
+              <td>Models learn from public internet text, absorb its biases, and recycle familiar ideas rather than spotting novel cross-disciplinary intersections.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="field-group">
+          <span class="field-label">Ethical Verification Commitments</span>
+          <div class="check-grid" id="ai-pledge-grid">
+            <label class="check-item"><input type="checkbox" value="Verify every citation in peer-reviewed databases" onchange="toggleAiPledge(this)"><span class="check-item-label">Verify every citation in peer-reviewed databases</span></label>
+            <label class="check-item"><input type="checkbox" value="Use specialized academic tools (Open Knowledge Maps, Paperguide) over generic chatbots" onchange="toggleAiPledge(this)"><span class="check-item-label">Prefer specialized academic tools (Open Knowledge Maps, Paperguide)</span></label>
+            <label class="check-item"><input type="checkbox" value="Consult a human advisor or subject librarian to refine gaps" onchange="toggleAiPledge(this)"><span class="check-item-label">Consult a human advisor or subject librarian to refine gaps</span></label>
+            <label class="check-item"><input type="checkbox" value="Author my final research question independently without copy-pasting LLM output" onchange="toggleAiPledge(this)"><span class="check-item-label">Author my final research question independently</span></label>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="input-ai-reflection">Personal Verification Strategy Note</label>
+          <input type="text" id="input-ai-reflection" class="text-input" oninput="updateTextField('aiReflection', this.value)">
+        </div>
+
+        <div class="step-actions">
+          <button type="button" class="button button--secondary" onclick="goToStep(7)">Back to Step 7</button>
+          <button type="button" class="button" onclick="goToStep(9)">Continue to Step 9: Final Plan Output</button>
+        </div>
+      </section>
+
+      <!-- STEP 9: Final Downloadable/Printable Plan Output -->
+      <section id="step-panel-9" class="step-section" aria-labelledby="heading-step-9">
+        <div class="step-heading-row">
+          <span class="step-badge">9</span>
+          <div>
+            <h2 id="heading-step-9">Hopscotch 4 Preliminary Literature Review Plan</h2>
+            <span class="meta-caption">Compiled output ready for download, printing, or advisor consultation.</span>
+          </div>
+        </div>
+
+        <div id="final-plan-render"></div>
+
+        <div class="step-actions no-print">
+          <button type="button" class="button" onclick="downloadPlanFile()">Download Plan (.txt)</button>
+          <button type="button" class="button button--secondary" onclick="printPlan()">Print / Save PDF</button>
+          <button type="button" class="button button--secondary" onclick="copyPlanText()">Copy Plan Summary</button>
+          <button type="button" class="button button--secondary" onclick="goToStep(8)">Back to Step 8</button>
+          <span id="export-feedback" class="inline-msg" aria-live="polite"></span>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Right Column: Live Hopscotch Dossier -->
+    <aside class="dossier-aside no-print" aria-label="Live Hopscotch Topic Dossier">
+      <div class="dossier-block">
+        <span class="status-tag">Live Plan Dossier</span>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="dossier-progress-bar"></div>
+        </div>
+        <div class="meta-caption" id="dossier-progress-text">0 of 8 steps filled</div>
+      </div>
+
+      <div class="dossier-block">
+        <div class="dossier-k">1. Positionality &amp; 2. Context</div>
+        <div class="dossier-v" id="aside-pos-ctx">Not yet selected</div>
+      </div>
+
+      <div class="dossier-block">
+        <div class="dossier-k">3. Synthesized Topic</div>
+        <div class="dossier-v" id="aside-topic">Awaiting pyramid tiers…</div>
+      </div>
+
+      <div class="dossier-block">
+        <div class="dossier-k">4. Seesaw Equilibrium</div>
+        <div class="dossier-v" id="aside-seesaw">Lit 3.0 / Prac 3.0 / Cap 3.0</div>
+      </div>
+
+      <div class="dossier-block">
+        <div class="dossier-k">6. Search Scope Branch</div>
+        <div class="dossier-v" id="aside-scope">Not yet calibrated</div>
+      </div>
+
+      <div class="dossier-block">
+        <div class="dossier-k">7. Methodological Question</div>
+        <div class="dossier-v" id="aside-question">Awaiting question draft…</div>
+      </div>
+
+      <div class="dossier-block">
+        <button type="button" class="button button--secondary button--compact" style="width:100%;" onclick="goToStep(9)">Jump to Final Plan Output</button>
+      </div>
+    </aside>
+
+  </main>
+
+</div>
+
+<api-shim></api-shim>
+<script>
+const DEFAULT_STATE = {
+  currentStep: 1,
+  positionality: '',
+  curiosity: '',
+  reviewContext: '',
+  situatedDetail: '',
+  purposes: [],
+  pyramid: {
+    domain: '',
+    concepts: '',
+    problem: '',
+    population: '',
+    setting: ''
+  },
+  seesaw: {
+    litResources: 3,
+    litTheory: 3,
+    litGap: 3,
+    pracProblem: 3,
+    pracData: 3,
+    pracContext: 3,
+    capSkills: 3,
+    capAlign: 3
+  },
+  vocabTools: [],
+  everydayTerms: '',
+  controlledTerms: '',
+  scopeBranch: '',
+  scopeNotes: {
+    narrowConcepts: '',
+    narrowContext: '',
+    narrowPopulation: '',
+    narrowAction: '',
+    broadPop: '',
+    broadConcepts: '',
+    broadDb: '',
+    broadSynonyms: ''
+  },
+  critPopulation: '',
+  critSetting: '',
+  critTimeframe: '',
+  methodPath: '',
+  methodFields: {
+    quantVar1: '',
+    quantRel: '',
+    quantVar2: '',
+    qualPhenom: '',
+    qualDim1: '',
+    qualDim2: ''
+  },
+  researchQuestion: '',
+  aiPoll: '',
+  aiPledges: [],
+  aiReflection: ''
+};
+
+let appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+
+const POSITIONALITY_INFO = {
+  Learner: `<strong>Learner Focus:</strong> Your preliminary review is essential for conceptual learning. Begin with research handbooks, subject dictionaries, and disciplinary thesauri to master expert vocabulary before diving into complex empirical studies.`,
+  Researcher: `<strong>Researcher Focus:</strong> Because you are pursuing an empirical study, review the latest peer-reviewed research to pinpoint an authentic knowledge gap that justifies your topic and research question.`,
+  Practitioner: `<strong>Practitioner Focus:</strong> As a scholar-practitioner focusing on local issues and needs, balance established scholarly theory against real-world practical problems and primary data access in your Seesaw evaluation.`
+};
+
+const VOCAB_TOOL_INFO = {
+  handbooks: `<strong>Research Handbooks &amp; Literature Reviews:</strong> Consult titles such as “Handbooks of research on…” or “Reviews of research,” along with open summaries like <em>Elsevier Science Topics and Concepts</em> and <em>Science in Context</em>, to clarify broad constructs and disciplinary boundaries.`,
+  thesauri: `<strong>Disciplinary Thesauri &amp; Subject Directories:</strong> Academic databases (such as ERIC, PsycINFO, or Gale databases) include an integrated thesaurus. Inspect citation records to see the exact controlled descriptors experts use for your topic.`,
+  gale: `<strong>Gale Topic Finder:</strong> Available in Gale In Context and Gale OneFile interfaces, Topic Finder turns your initial keyword into visual topic tiles and sub-clusters, revealing narrower angles and recurring subjects.`,
+  okm: `<strong>Open Knowledge Maps:</strong> An open-access AI semantic discovery platform that clusters similar research documents together despite ambiguous terms—helping newcomers learn the “language” of a field across open- and closed-access content.`,
+  paperguide: `<strong>Paperguide:</strong> A specialized academic AI workspace built directly on verified scholarly databases, reducing citation hallucinations and public-web bias compared with generic chatbots.`
+};
+
+const AI_POLL_INFO = {
+  Yes: `<strong>Caution — High Risk of Hallucination &amp; Dependence:</strong> Generic LLMs can invent fake citations and produce topics that are too broad, too narrow, or blind to your positionality. Always cross-check ideas in peer-reviewed databases and specialized tools like Paperguide or Open Knowledge Maps.`,
+  Sometimes: `<strong>Balanced Caution:</strong> Using LLMs for initial phrasing is common, but treat every claim or suggested source as unverified until confirmed in disciplinary databases and discussed with a librarian or advisor.`,
+  No: `<strong>Strong Practice:</strong> Grounding your initial scan in disciplinary handbooks, thesauri, and academic databases builds independent critical inquiry before any optional AI synthesis.`
+};
+
+function cloneDefaults() {
+  return JSON.parse(JSON.stringify(DEFAULT_STATE));
+}
+
+async function persistState() {
+  try {
+    if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+      await window.notebookAppApi.setAppState(appState);
+    }
+  } catch (err) {
+    // Non-fatal in preview environments
+  }
+}
+
+function goToStep(stepNum) {
+  const num = Number(stepNum);
+  if (num < 1 || num > 9) return;
+  appState.currentStep = num;
+
+  for (let i = 1; i <= 9; i++) {
+    const panel = document.getElementById(`step-panel-${i}`);
+    if (panel) {
+      if (i === num) {
+        panel.classList.add('is-active');
+      } else {
+        panel.classList.remove('is-active');
+      }
+    }
+  }
+
+  const navButtons = document.querySelectorAll('.step-nav-btn');
+  navButtons.forEach(function(btn) {
+    const s = Number(btn.getAttribute('data-step'));
+    if (s === num) {
+      btn.setAttribute('aria-current', 'step');
+    } else {
+      btn.removeAttribute('aria-current');
+    }
+  });
+
+  const counterEl = document.getElementById('step-counter-label');
+  if (counterEl) {
+    counterEl.textContent = `Step ${num} of 9`;
+  }
+
+  if (num === 9) {
+    renderFinalPlan();
+  }
+
+  updateDossierAndProgress();
+  persistState();
+
+  const activeHeading = document.getElementById(`heading-step-${num}`);
+  if (activeHeading && typeof activeHeading.scrollIntoView === 'function') {
+    activeHeading.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+
+function setPositionality(role) {
+  appState.positionality = role;
+  const roles = ['Learner', 'Researcher', 'Practitioner'];
+  roles.forEach(function(r) {
+    const btn = document.getElementById(`pos-${r.toLowerCase()}`);
+    if (btn) btn.setAttribute('aria-pressed', r === role ? 'true' : 'false');
+  });
+  const guide = document.getElementById('positionality-guidance');
+  if (guide) {
+    guide.innerHTML = `<p>${POSITIONALITY_INFO[role] || ''}</p>`;
+  }
+  updateDossierAndProgress();
+  persistState();
+}
+
+function setReviewContext(ctx) {
+  appState.reviewContext = ctx;
+  const map = {
+    'Writing Assignment': 'ctx-writing',
+    'Research Design': 'ctx-design',
+    'Applied Project': 'ctx-applied'
+  };
+  Object.keys(map).forEach(function(k) {
+    const el = document.getElementById(map[k]);
+    if (el) el.setAttribute('aria-pressed', k === ctx ? 'true' : 'false');
+  });
+  updateDossierAndProgress();
+  persistState();
+}
+
+function togglePurpose(checkbox) {
+  const val = checkbox.value;
+  if (checkbox.checked) {
+    if (appState.purposes.indexOf(val) === -1) appState.purposes.push(val);
+  } else {
+    appState.purposes = appState.purposes.filter(function(p) { return p !== val; });
+  }
+  updateDossierAndProgress();
+  persistState();
+}
+
+function updateTextField(key, val) {
+  appState[key] = val;
+  updateDossierAndProgress();
+  persistState();
+}
+
+function updatePyramid(key, val) {
+  appState.pyramid[key] = val;
+  renderTopicSynthesis();
+  updateDossierAndProgress();
+  persistState();
+}
+
+function renderTopicSynthesis() {
+  const p = appState.pyramid;
+  const preview = document.getElementById('topic-synthesis-preview');
+  if (!preview) return;
+
+  if (!p.domain && !p.concepts && !p.problem && !p.population && !p.setting) {
+    preview.textContent = `Fill in the five pyramid tiers above to assemble your structured research topic.`;
+    return;
+  }
+  const prob = p.problem || `[problem or relationship]`;
+  const conc = p.concepts || `[key concepts]`;
+  const pop = p.population || `[population]`;
+  const set = p.setting || `[setting]`;
+  const dom = p.domain ? ` (Domain: ${p.domain})` : ``;
+  preview.textContent = `Investigating ${prob} involving ${conc} among ${pop} in ${set}${dom}.`;
+}
+
+function updateSeesaw(key, rawVal) {
+  const num = Number(rawVal);
+  appState.seesaw[key] = num;
+  renderSeesawVisuals();
+  updateDossierAndProgress();
+  persistState();
+}
+
+function renderSeesawVisuals() {
+  const s = appState.seesaw;
+  const litAvg = (s.litResources + s.litTheory + s.litGap) / 3;
+  const pracAvg = (s.pracProblem + s.pracData + s.pracContext) / 3;
+  const capAvg = (s.capSkills + s.capAlign) / 2;
+
+  const valIds = {
+    'val-lit-resources': s.litResources,
+    'val-lit-theory': s.litTheory,
+    'val-lit-gap': s.litGap,
+    'val-prac-problem': s.pracProblem,
+    'val-prac-data': s.pracData,
+    'val-prac-context': s.pracContext,
+    'val-cap-skills': s.capSkills,
+    'val-cap-align': s.capAlign
+  };
+  Object.keys(valIds).forEach(function(id) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = String(valIds[id]);
+  });
+
+  const kpiLit = document.getElementById('kpi-lit-avg');
+  const kpiPrac = document.getElementById('kpi-prac-avg');
+  const kpiCap = document.getElementById('kpi-cap-avg');
+  if (kpiLit) kpiLit.textContent = `${litAvg.toFixed(1)} / 5`;
+  if (kpiPrac) kpiPrac.textContent = `${pracAvg.toFixed(1)} / 5`;
+  if (kpiCap) kpiCap.textContent = `${capAvg.toFixed(1)} / 5`;
+
+  const svgLit = document.getElementById('svg-lit-score');
+  const svgPrac = document.getElementById('svg-prac-score');
+  const svgCap = document.getElementById('svg-cap-label');
+  if (svgLit) svgLit.textContent = litAvg.toFixed(1);
+  if (svgPrac) svgPrac.textContent = pracAvg.toFixed(1);
+  if (svgCap) svgCap.textContent = `CAPACITY ${capAvg.toFixed(1)}`;
+
+  const diff = pracAvg - litAvg;
+  const angle = Math.max(-13, Math.min(13, diff * 4.5));
+  const beam = document.getElementById('seesaw-beam');
+  if (beam) {
+    beam.style.transform = `rotate(${angle.toFixed(1)}deg)`;
+  }
+
+  const verdictBox = document.getElementById('seesaw-verdict-box');
+  const statusTag = document.getElementById('seesaw-status-tag');
+  const verdictText = document.getElementById('seesaw-verdict-text');
+  if (!verdictBox || !statusTag || !verdictText) return;
+
+  verdictBox.className = 'inset';
+  statusTag.className = 'status-tag';
+
+  if (capAvg < 2.5) {
+    verdictBox.classList.add('inset--error');
+    statusTag.classList.add('status-tag--error');
+    statusTag.textContent = `Status: Weak Researcher Foundation`;
+    verdictText.textContent = `Your researcher capacity base (${capAvg.toFixed(1)}/5) needs strengthening before committing. Clarify your methodological skills, objectives, or consult an advisor.`;
+  } else if (Math.abs(diff) <= 0.6 && litAvg >= 2.8 && pracAvg >= 2.8) {
+    verdictBox.classList.add('inset--positive');
+    statusTag.classList.add('status-tag--positive');
+    statusTag.textContent = `Status: Perfectly Balanced`;
+    verdictText.textContent = `Your topic balances scholarly rigor (${litAvg.toFixed(1)}/5) and practical relevance (${pracAvg.toFixed(1)}/5) on a solid researcher foundation (${capAvg.toFixed(1)}/5).`;
+  } else if (litAvg < 2.8 && pracAvg < 2.8) {
+    verdictBox.classList.add('inset--warning');
+    statusTag.classList.add('status-tag--warning');
+    statusTag.textContent = `Status: Under-Grounded`;
+    verdictText.textContent = `Both literature rigor and practical relevance are low. Strengthen resource access, theory grounding, or primary data feasibility.`;
+  } else if (diff < -0.6) {
+    verdictBox.classList.add('inset--warning');
+    statusTag.classList.add('status-tag--warning');
+    statusTag.textContent = `Status: Literature-Heavy Tilt`;
+    verdictText.textContent = `Strongly grounded in theory (${litAvg.toFixed(1)}/5), but practical relevance or primary data access (${pracAvg.toFixed(1)}/5) lags behind. Clarify your real-world problem or data site.`;
+  } else {
+    verdictBox.classList.add('inset--warning');
+    statusTag.classList.add('status-tag--warning');
+    statusTag.textContent = `Status: Practice-Heavy Tilt`;
+    verdictText.textContent = `Driven by a compelling practical need (${pracAvg.toFixed(1)}/5), but scholarly literature grounding (${litAvg.toFixed(1)}/5) is lighter. Expand your preliminary review to identify theory and gaps.`;
+  }
+}
+
+function selectVocabTool(toolKey, btnEl) {
+  const buttons = document.querySelectorAll('.tool-tab-btn');
+  buttons.forEach(function(b) { b.setAttribute('aria-selected', 'false'); });
+  if (btnEl) btnEl.setAttribute('aria-selected', 'true');
+  const detail = document.getElementById('vocab-tool-detail');
+  if (detail) {
+    detail.innerHTML = `<p>${VOCAB_TOOL_INFO[toolKey] || ''}</p>`;
+  }
+}
+
+function toggleVocabSource(checkbox) {
+  const val = checkbox.value;
+  if (checkbox.checked) {
+    if (appState.vocabTools.indexOf(val) === -1) appState.vocabTools.push(val);
+  } else {
+    appState.vocabTools = appState.vocabTools.filter(function(t) { return t !== val; });
+  }
+  updateDossierAndProgress();
+  persistState();
+}
+
+function setScopeBranch(branch) {
+  appState.scopeBranch = branch;
+  const map = {
+    'Too Broad': 'scope-broad',
+    'Too Narrow': 'scope-narrow',
+    'Balanced': 'scope-balanced'
+  };
+  Object.keys(map).forEach(function(k) {
+    const el = document.getElementById(map[k]);
+    if (el) el.setAttribute('aria-pressed', k === branch ? 'true' : 'false');
+  });
+
+  const broadEl = document.getElementById('branch-too-broad');
+  const narrowEl = document.getElementById('branch-too-narrow');
+  const balEl = document.getElementById('branch-balanced');
+  if (broadEl) broadEl.style.display = branch === 'Too Broad' ? 'block' : 'none';
+  if (narrowEl) narrowEl.style.display = branch === 'Too Narrow' ? 'block' : 'none';
+  if (balEl) balEl.style.display = branch === 'Balanced' ? 'block' : 'none';
+
+  updateDossierAndProgress();
+  persistState();
+}
+
+function updateScopeNote(key, val) {
+  appState.scopeNotes[key] = val;
+  updateDossierAndProgress();
+  persistState();
+}
+
+function setMethodPath(path) {
+  appState.methodPath = path;
+  const qntBtn = document.getElementById('method-quant');
+  const qalBtn = document.getElementById('method-qual');
+  if (qntBtn) qntBtn.setAttribute('aria-pressed', path === 'Quantitative' ? 'true' : 'false');
+  if (qalBtn) qalBtn.setAttribute('aria-pressed', path === 'Qualitative' ? 'true' : 'false');
+
+  const qntPanel = document.getElementById('method-panel-quant');
+  const qalPanel = document.getElementById('method-panel-qual');
+  if (qntPanel) qntPanel.style.display = path === 'Quantitative' ? 'block' : 'none';
+  if (qalPanel) qalPanel.style.display = path === 'Qualitative' ? 'block' : 'none';
+
+  seedQuestionIfEmpty();
+  renderMethodSvgs();
+  updateDossierAndProgress();
+  persistState();
+}
+
+function updateMethodField(key, val) {
+  appState.methodFields[key] = val;
+  renderMethodSvgs();
+  seedQuestionIfEmpty();
+  updateDossierAndProgress();
+  persistState();
+}
+
+function renderMethodSvgs() {
+  const m = appState.methodFields;
+  const v1 = document.getElementById('svg-quant-v1');
+  const rel = document.getElementById('svg-quant-rel');
+  const v2 = document.getElementById('svg-quant-v2');
+  if (v1) v1.textContent = (m.quantVar1 || `Predictor`).slice(0, 18);
+  if (rel) rel.textContent = (m.quantRel || `Impact`).slice(0, 14);
+  if (v2) v2.textContent = (m.quantVar2 || `Outcome`).slice(0, 18);
+
+  const qc = document.getElementById('svg-qual-center');
+  const qd1 = document.getElementById('svg-qual-d1');
+  const qd2 = document.getElementById('svg-qual-d2');
+  if (qc) qc.textContent = (m.qualPhenom || `Core Experience`).slice(0, 22);
+  if (qd1) qd1.textContent = (m.qualDim1 || `Perspectives & Meaning`).slice(0, 22);
+  if (qd2) qd2.textContent = (m.qualDim2 || `Contextual Dynamics`).slice(0, 22);
+}
+
+function seedQuestionIfEmpty() {
+  const qBox = document.getElementById('input-research-question');
+  if (!qBox) return;
+  if (appState.researchQuestion && appState.researchQuestion.trim().length > 0) return;
+
+  const p = appState.pyramid;
+  const m = appState.methodFields;
+  const pop = p.population || `[population]`;
+  const set = p.setting || `[setting]`;
+
+  if (appState.methodPath === 'Quantitative' && (m.quantVar1 || m.quantVar2)) {
+    const draft = `What is the ${m.quantRel || 'impact'} of ${m.quantVar1 || '[Variable X]'} on ${m.quantVar2 || '[Variable Y]'} among ${pop} in ${set}?`;
+    appState.researchQuestion = draft;
+    qBox.value = draft;
+  } else if (appState.methodPath === 'Qualitative' && m.qualPhenom) {
+    const draft = `How do ${pop} experience and navigate ${m.qualPhenom} in ${set}, particularly regarding ${m.qualDim1 || 'meaning and process'}?`;
+    appState.researchQuestion = draft;
+    qBox.value = draft;
+  }
+}
+
+function setAiPoll(choice) {
+  appState.aiPoll = choice;
+  ['Yes', 'Sometimes', 'No'].forEach(function(c) {
+    const el = document.getElementById(`ai-poll-${c.toLowerCase()}`);
+    if (el) el.setAttribute('aria-pressed', c === choice ? 'true' : 'false');
+  });
+  const fb = document.getElementById('ai-poll-feedback');
+  if (fb) {
+    fb.style.display = 'block';
+    fb.className = choice === 'No' ? 'inset inset--positive' : 'inset inset--error';
+    fb.innerHTML = `<p>${AI_POLL_INFO[choice] || ''}</p>`;
+  }
+  updateDossierAndProgress();
+  persistState();
+}
+
+function toggleAiPledge(checkbox) {
+  const val = checkbox.value;
+  if (checkbox.checked) {
+    if (appState.aiPledges.indexOf(val) === -1) appState.aiPledges.push(val);
+  } else {
+    appState.aiPledges = appState.aiPledges.filter(function(p) { return p !== val; });
+  }
+  updateDossierAndProgress();
+  persistState();
+}
+
+function getCompletionChecks() {
+  const p = appState.pyramid;
+  return {
+    1: Boolean(appState.positionality),
+    2: Boolean(appState.reviewContext || appState.purposes.length > 0),
+    3: Boolean(p.domain && p.concepts && p.problem && p.population && p.setting),
+    4: true,
+    5: Boolean(appState.vocabTools.length > 0 || appState.controlledTerms),
+    6: Boolean(appState.scopeBranch),
+    7: Boolean(appState.methodPath && appState.researchQuestion),
+    8: Boolean(appState.aiPoll || appState.aiPledges.length > 0)
+  };
+}
+
+function updateDossierAndProgress() {
+  const checks = getCompletionChecks();
+  let completedCount = 0;
+  for (let i = 1; i <= 8; i++) {
+    const btn = document.querySelector(`.step-nav-btn[data-step="${i}"]`);
+    if (checks[i]) {
+      completedCount++;
+      if (btn) btn.classList.add('is-complete');
+    } else if (btn) {
+      btn.classList.remove('is-complete');
+    }
+  }
+
+  const pct = Math.round((completedCount / 8) * 100);
+  const bar = document.getElementById('dossier-progress-bar');
+  const txt = document.getElementById('dossier-progress-text');
+  const sum = document.getElementById('completion-summary');
+  if (bar) bar.style.width = `${pct}%`;
+  if (txt) txt.textContent = `${completedCount} of 8 design steps completed (${pct}%)`;
+  if (sum) sum.textContent = `${completedCount} of 8 design steps completed`;
+
+  const asidePos = document.getElementById('aside-pos-ctx');
+  if (asidePos) {
+    asidePos.textContent = [appState.positionality, appState.reviewContext].filter(Boolean).join(' • ') || `Not yet selected`;
+  }
+
+  const asideTopic = document.getElementById('aside-topic');
+  const synth = document.getElementById('topic-synthesis-preview');
+  if (asideTopic && synth) {
+    const p = appState.pyramid;
+    asideTopic.textContent = (p.concepts || p.problem) ? synth.textContent : `Awaiting pyramid tiers…`;
+  }
+
+  const s = appState.seesaw;
+  const litAvg = ((s.litResources + s.litTheory + s.litGap) / 3).toFixed(1);
+  const pracAvg = ((s.pracProblem + s.pracData + s.pracContext) / 3).toFixed(1);
+  const capAvg = ((s.capSkills + s.capAlign) / 2).toFixed(1);
+  const asideSeesaw = document.getElementById('aside-seesaw');
+  if (asideSeesaw) {
+    asideSeesaw.textContent = `Lit ${litAvg} • Prac ${pracAvg} • Cap ${capAvg}`;
+  }
+
+  const asideScope = document.getElementById('aside-scope');
+  if (asideScope) {
+    asideScope.textContent = appState.scopeBranch || `Not yet calibrated`;
+  }
+
+  const asideQ = document.getElementById('aside-question');
+  if (asideQ) {
+    asideQ.textContent = appState.researchQuestion || `Awaiting question draft…`;
+  }
+}
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function renderFinalPlan() {
+  const container = document.getElementById('final-plan-render');
+  if (!container) return;
+
+  const p = appState.pyramid;
+  const s = appState.seesaw;
+  const litAvg = ((s.litResources + s.litTheory + s.litGap) / 3).toFixed(1);
+  const pracAvg = ((s.pracProblem + s.pracData + s.pracContext) / 3).toFixed(1);
+  const capAvg = ((s.capSkills + s.capAlign) / 2).toFixed(1);
+  const topicText = (p.concepts || p.problem)
+    ? `Investigating ${p.problem || '[problem]'} involving ${p.concepts || '[concepts]'} among ${p.population || '[population]'} in ${p.setting || '[setting]'}${p.domain ? ' (Domain: ' + p.domain + ')' : ''}.`
+    : `Not yet drafted`;
+
+  let scopeDetail = `No calibration notes entered`;
+  if (appState.scopeBranch === 'Too Broad') {
+    const n = appState.scopeNotes;
+    scopeDetail = `Narrowing updates — Concepts: ${n.narrowConcepts || '—'}; Context: ${n.narrowContext || '—'}; Population: ${n.narrowPopulation || '—'}; Action: ${n.narrowAction || '—'}`;
+  } else if (appState.scopeBranch === 'Too Narrow') {
+    const b = appState.scopeNotes;
+    scopeDetail = `Broadening updates — Setting/Pop: ${b.broadPop || '—'}; Concepts/Grey Lit: ${b.broadConcepts || '—'}; Databases: ${b.broadDb || '—'}; Synonyms: ${b.broadSynonyms || '—'}`;
+  } else if (appState.scopeBranch === 'Balanced') {
+    scopeDetail = `Confirmed balanced scope ready for systematic screening.`;
+  }
+
+  container.innerHTML = `
+    <div class="inset inset--positive">
+      <span class="status-tag status-tag--positive">Compiled Literature Review Plan</span>
+      <p style="margin-top: var(--space-sm); font-weight: 700;">${escapeHtml(topicText)}</p>
+    </div>
+
+    <table class="handbook-table">
+      <thead>
+        <tr>
+          <th>Hopscotch Step</th>
+          <th>Your Design Record</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="summary-key">1. Researcher Positionality</td>
+          <td>${escapeHtml(appState.positionality || 'Not selected')}${appState.curiosity ? `<br><span class="meta-caption">${escapeHtml(appState.curiosity)}</span>` : ''}</td>
+        </tr>
+        <tr>
+          <td class="summary-key">2. Purpose &amp; Context</td>
+          <td>${escapeHtml(appState.reviewContext || 'Not selected')}${appState.situatedDetail ? ` (${escapeHtml(appState.situatedDetail)})` : ''}<br>${escapeHtml(appState.purposes.join('; ') || 'No specific purposes checked')}</td>
+        </tr>
+        <tr>
+          <td class="summary-key">3. Topic Structure Pyramid</td>
+          <td><strong>Domain:</strong> ${escapeHtml(p.domain || '—')}<br><strong>Concepts:</strong> ${escapeHtml(p.concepts || '—')}<br><strong>Problem/Relationship:</strong> ${escapeHtml(p.problem || '—')}<br><strong>Population:</strong> ${escapeHtml(p.population || '—')}<br><strong>Setting:</strong> ${escapeHtml(p.setting || '—')}</td>
+        </tr>
+        <tr>
+          <td class="summary-key">4. Seesaw Topic Balancer</td>
+          <td>Literature Rigor: <strong>${litAvg}/5</strong> • Practice Relevance: <strong>${pracAvg}/5</strong> • Researcher Capacity: <strong>${capAvg}/5</strong></td>
+        </tr>
+        <tr>
+          <td class="summary-key">5. Vocabulary &amp; Sources</td>
+          <td><strong>Tools:</strong> ${escapeHtml(appState.vocabTools.join(', ') || 'None selected')}<br><strong>Everyday Terms:</strong> ${escapeHtml(appState.everydayTerms || '—')}<br><strong>Controlled Descriptors:</strong> ${escapeHtml(appState.controlledTerms || '—')}</td>
+        </tr>
+        <tr>
+          <td class="summary-key">6. Search Scope &amp; Criteria</td>
+          <td><strong>Calibration:</strong> ${escapeHtml(appState.scopeBranch || 'Not selected')}<br>${escapeHtml(scopeDetail)}<br><strong>Criteria:</strong> Pop: ${escapeHtml(appState.critPopulation || '—')} | Setting: ${escapeHtml(appState.critSetting || '—')} | Timeframe: ${escapeHtml(appState.critTimeframe || '—')}</td>
+        </tr>
+        <tr>
+          <td class="summary-key">7. Methodological Question</td>
+          <td><strong>Pathway:</strong> ${escapeHtml(appState.methodPath || 'Not selected')}<br><strong>Research Question:</strong> ${escapeHtml(appState.researchQuestion || 'Not drafted')}</td>
+        </tr>
+        <tr>
+          <td class="summary-key">8. AI Risk &amp; Ethics Guardrails</td>
+          <td><strong>LLM Brainstorming Use:</strong> ${escapeHtml(appState.aiPoll || 'Not answered')}<br><strong>Commitments:</strong> ${escapeHtml(appState.aiPledges.join('; ') || 'None checked')}${appState.aiReflection ? `<br><strong>Verification Note:</strong> ${escapeHtml(appState.aiReflection)}` : ''}</td>
+        </tr>
+      </tbody>
+    </table>
+  `;
+}
+
+function buildPlainTextPlan() {
+  const p = appState.pyramid;
+  const s = appState.seesaw;
+  const litAvg = ((s.litResources + s.litTheory + s.litGap) / 3).toFixed(1);
+  const pracAvg = ((s.pracProblem + s.pracData + s.pracContext) / 3).toFixed(1);
+  const capAvg = ((s.capSkills + s.capAlign) / 2).toFixed(1);
+
+  return [
+    `HOPSCOTCH 4: PRELIMINARY LITERATURE REVIEW DESIGN PLAN`,
+    `Interactive Research Methods Lab (IRML) — Dr. Olga Koz & Dr. Iván Jorrín-Abellán`,
+    `========================================================================`,
+    ``,
+    `1. RESEARCHER POSITIONALITY`,
+    `Role: ${appState.positionality || 'Not selected'}`,
+    `Interest/Curiosity: ${appState.curiosity || '—'}`,
+    ``,
+    `2. REVIEW PURPOSE & CONTEXT`,
+    `Context: ${appState.reviewContext || 'Not selected'} (${appState.situatedDetail || '—'})`,
+    `Purposes: ${appState.purposes.join('; ') || '—'}`,
+    ``,
+    `3. TOPIC STRUCTURE PYRAMID`,
+    `- Disciplinary Domain: ${p.domain || '—'}`,
+    `- Key Concepts: ${p.concepts || '—'}`,
+    `- Problem/Relationship: ${p.problem || '—'}`,
+    `- Population/Sample: ${p.population || '—'}`,
+    `- Setting: ${p.setting || '—'}`,
+    ``,
+    `4. THE SEESAW MODEL (TOPIC BALANCER)`,
+    `Literature Rigor: ${litAvg}/5 | Practice Relevance: ${pracAvg}/5 | Researcher Capacity: ${capAvg}/5`,
+    ``,
+    `5. VOCABULARY & THESAURUS LOOKUP`,
+    `Tools Consulted: ${appState.vocabTools.join(', ') || '—'}`,
+    `Everyday Terms: ${appState.everydayTerms || '—'}`,
+    `Controlled Vocabulary: ${appState.controlledTerms || '—'}`,
+    ``,
+    `6. LITERATURE SEARCH SCOPE CALIBRATION`,
+    `Branch: ${appState.scopeBranch || 'Not selected'}`,
+    `Inclusion/Exclusion Criteria -> Population: ${appState.critPopulation || '—'} | Setting: ${appState.critSetting || '—'} | Timeframe: ${appState.critTimeframe || '—'}`,
+    ``,
+    `7. METHODOLOGICAL QUESTION ROUTER`,
+    `Pathway: ${appState.methodPath || 'Not selected'}`,
+    `Draft Research Question: ${appState.researchQuestion || '—'}`,
+    ``,
+    `8. AI RISK & ETHICS GUARDRAILS`,
+    `LLM Brainstorming Usage: ${appState.aiPoll || 'Not answered'}`,
+    `Commitments: ${appState.aiPledges.join('; ') || '—'}`,
+    `Verification Strategy: ${appState.aiReflection || '—'}`
+  ].join('\n');
+}
+
+function downloadPlanFile() {
+  const content = buildPlainTextPlan();
+  const fb = document.getElementById('export-feedback');
+  if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+    window.notebookAppApi.triggerFileDownload({
+      content: content,
+      contentType: 'text/plain',
+      encoding: 'UTF-8',
+      filename: 'hopscotch-literature-review-plan.txt'
+    });
+    if (fb) fb.textContent = `Plan downloaded as hopscotch-literature-review-plan.txt.`;
+  } else {
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'hopscotch-literature-review-plan.txt';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    if (fb) fb.textContent = `Plan downloaded.`;
+  }
+}
+
+function printPlan() {
+  window.print();
+}
+
+async function copyPlanText() {
+  const fb = document.getElementById('export-feedback');
+  try {
+    await navigator.clipboard.writeText(buildPlainTextPlan());
+    if (fb) fb.textContent = `Copied full plan summary to clipboard.`;
+  } catch (err) {
+    if (fb) fb.textContent = `Use Download Plan (.txt) or Print / Save PDF to export.`;
+  }
+}
+
+function loadSample(key) {
+  if (key === 'multimedia') {
+    appState = cloneDefaults();
+    appState.positionality = 'Researcher';
+    appState.curiosity = `Examining whether interactive multimedia improves active student engagement in urban secondary social studies classrooms.`;
+    appState.reviewContext = 'Research Design';
+    appState.situatedDetail = 'Part of a research design / proposal';
+    appState.purposes = ['Develop a research topic', 'Find research gaps', 'Prepare for a research design'];
+    appState.pyramid = {
+      domain: 'Curriculum & Instructional Technology',
+      concepts: 'Interactive multimedia; Active learning outcomes',
+      problem: 'The impact of interactive multimedia on active learning',
+      population: 'High school students',
+      setting: 'Urban U.S. social studies classrooms'
+    };
+    appState.seesaw = {
+      litResources: 4, litTheory: 4, litGap: 4,
+      pracProblem: 4, pracData: 4, pracContext: 4,
+      capSkills: 4, capAlign: 5
+    };
+    appState.vocabTools = ['Research Handbooks & Reviews', 'Disciplinary Thesauri & Subject Directories', 'Gale Topic Finder', 'Open Knowledge Maps'];
+    appState.everydayTerms = 'educational videos, classroom engagement, high school history';
+    appState.controlledTerms = 'Multimedia Instruction; Active Learning; Secondary Education; Social Studies';
+    appState.scopeBranch = 'Balanced';
+    appState.critPopulation = 'Grades 9–12 students';
+    appState.critSetting = 'Urban U.S. public high schools';
+    appState.critTimeframe = '2016–2026 (Last 10 years)';
+    appState.methodPath = 'Quantitative';
+    appState.methodFields = {
+      quantVar1: 'Interactive multimedia',
+      quantRel: 'impact',
+      quantVar2: 'active learning outcomes',
+      qualPhenom: '', qualDim1: '', qualDim2: ''
+    };
+    appState.researchQuestion = `What is the impact of interactive multimedia on high school students' active learning outcomes in urban U.S. social studies classrooms?`;
+    appState.aiPoll = 'Sometimes';
+    appState.aiPledges = ['Verify every citation in peer-reviewed databases', 'Consult a human advisor or subject librarian to refine gaps'];
+    appState.aiReflection = `Cross-check all references in ERIC and Gale Academic OneFile before citing.`;
+  } else if (key === 'retention') {
+    appState = cloneDefaults();
+    appState.positionality = 'Practitioner';
+    appState.curiosity = `Understanding why early-career teachers leave urban schools and how principal leadership influences retention.`;
+    appState.reviewContext = 'Applied Project';
+    appState.situatedDetail = 'Applied project or local problem-solving plan';
+    appState.purposes = ['Develop a research topic', 'Solve a real-life problem', 'Prepare for an applied project'];
+    appState.pyramid = {
+      domain: 'Educational Leadership & Policy',
+      concepts: 'Principal leadership; Teacher retention; Cross-site variation',
+      problem: 'The role of a principal in sustaining teacher retention',
+      population: 'K–12 public school teachers',
+      setting: 'Urban school districts'
+    };
+    appState.seesaw = {
+      litResources: 4, litTheory: 3, litGap: 4,
+      pracProblem: 5, pracData: 4, pracContext: 5,
+      capSkills: 4, capAlign: 4
+    };
+    appState.vocabTools = ['Disciplinary Thesauri & Subject Directories', 'Open Knowledge Maps', 'Paperguide'];
+    appState.everydayTerms = 'teacher quitting, school principal support, city schools';
+    appState.controlledTerms = 'Teacher Persistence; Faculty Mobility; Instructional Leadership; Urban Schools';
+    appState.scopeBranch = 'Too Broad';
+    appState.scopeNotes.narrowConcepts = 'Unbundle "teacher retention" into principal support and induction practices';
+    appState.scopeNotes.narrowContext = 'Focus strictly on urban public schools using cross-site evidence';
+    appState.scopeNotes.narrowPopulation = 'Early-career teachers (years 1–3)';
+    appState.scopeNotes.narrowAction = 'Principal leadership role and administrative support';
+    appState.critPopulation = 'Early-career K–12 teachers';
+    appState.critSetting = 'Urban U.S. school districts';
+    appState.critTimeframe = '2018–2026';
+    appState.methodPath = 'Qualitative';
+    appState.methodFields = {
+      quantVar1: '', quantRel: '', quantVar2: '',
+      qualPhenom: 'Principal support in teacher retention',
+      qualDim1: 'Mentoring & leadership practices',
+      qualDim2: 'Urban school climate & barriers'
+    };
+    appState.researchQuestion = `How do urban school teachers perceive the role of principal leadership in supporting their decision to remain in their schools across varied sites?`;
+    appState.aiPoll = 'No';
+    appState.aiPledges = ['Verify every citation in peer-reviewed databases', 'Prefer specialized academic tools (Open Knowledge Maps, Paperguide)', 'Author my final research question independently'];
+    appState.aiReflection = `Use Open Knowledge Maps to map sub-communities of teacher retention literature.`;
+  }
+
+  hydrateDomFromState();
+  goToStep(appState.currentStep || 1);
+  const st = document.getElementById('preset-status');
+  if (st) st.textContent = `Sample topic loaded across all steps.`;
+}
+
+function handleResetClick(btn) {
+  if (!btn) return;
+  if (btn.dataset.armed !== 'true') {
+    btn.dataset.armed = 'true';
+    btn.textContent = 'Click again to confirm reset';
+    return;
+  }
+  btn.dataset.armed = 'false';
+  btn.textContent = 'Reset All Inputs';
+  appState = cloneDefaults();
+  hydrateDomFromState();
+  goToStep(1);
+  const st = document.getElementById('preset-status');
+  if (st) st.textContent = `All fields cleared.`;
+}
+
+function hydrateDomFromState() {
+  setPositionalitySilent(appState.positionality);
+  const cur = document.getElementById('input-discipline-focus');
+  if (cur) cur.value = appState.curiosity || '';
+
+  setReviewContextSilent(appState.reviewContext);
+  const sit = document.getElementById('select-situated-detail');
+  if (sit) sit.value = appState.situatedDetail || '';
+
+  document.querySelectorAll('#purposes-grid input[type="checkbox"]').forEach(function(cb) {
+    cb.checked = appState.purposes.indexOf(cb.value) !== -1;
+  });
+
+  const p = appState.pyramid;
+  const pyrMap = {
+    'pyr-domain': p.domain,
+    'pyr-concepts': p.concepts,
+    'pyr-problem': p.problem,
+    'pyr-population': p.population,
+    'pyr-setting': p.setting
+  };
+  Object.keys(pyrMap).forEach(function(id) {
+    const el = document.getElementById(id);
+    if (el) el.value = pyrMap[id] || '';
+  });
+  renderTopicSynthesis();
+
+  const s = appState.seesaw;
+  const sliderMap = {
+    'slider-lit-resources': s.litResources,
+    'slider-lit-theory': s.litTheory,
+    'slider-lit-gap': s.litGap,
+    'slider-prac-problem': s.pracProblem,
+    'slider-prac-data': s.pracData,
+    'slider-prac-context': s.pracContext,
+    'slider-cap-skills': s.capSkills,
+    'slider-cap-align': s.capAlign
+  };
+  Object.keys(sliderMap).forEach(function(id) {
+    const el = document.getElementById(id);
+    if (el) el.value = sliderMap[id];
+  });
+  renderSeesawVisuals();
+
+  document.querySelectorAll('#vocab-tools-checks input[type="checkbox"]').forEach(function(cb) {
+    cb.checked = appState.vocabTools.indexOf(cb.value) !== -1;
+  });
+  const ev = document.getElementById('input-everyday-terms');
+  const ct = document.getElementById('input-controlled-terms');
+  if (ev) ev.value = appState.everydayTerms || '';
+  if (ct) ct.value = appState.controlledTerms || '';
+
+  setScopeBranchSilent(appState.scopeBranch);
+  const sn = appState.scopeNotes;
+  const scopeMap = {
+    'narrow-concepts': sn.narrowConcepts,
+    'narrow-context': sn.narrowContext,
+    'narrow-population': sn.narrowPopulation,
+    'narrow-action': sn.narrowAction,
+    'broad-pop': sn.broadPop,
+    'broad-concepts': sn.broadConcepts,
+    'broad-db': sn.broadDb,
+    'broad-synonyms': sn.broadSynonyms,
+    'crit-population': appState.critPopulation,
+    'crit-setting': appState.critSetting,
+    'crit-timeframe': appState.critTimeframe
+  };
+  Object.keys(scopeMap).forEach(function(id) {
+    const el = document.getElementById(id);
+    if (el) el.value = scopeMap[id] || '';
+  });
+
+  setMethodPathSilent(appState.methodPath);
+  const mf = appState.methodFields;
+  const mfMap = {
+    'quant-var1': mf.quantVar1,
+    'quant-rel': mf.quantRel,
+    'quant-var2': mf.quantVar2,
+    'qual-phenom': mf.qualPhenom,
+    'qual-dim1': mf.qualDim1,
+    'qual-dim2': mf.qualDim2,
+    'input-research-question': appState.researchQuestion
+  };
+  Object.keys(mfMap).forEach(function(id) {
+    const el = document.getElementById(id);
+    if (el) el.value = mfMap[id] || '';
+  });
+  renderMethodSvgs();
+
+  setAiPollSilent(appState.aiPoll);
+  document.querySelectorAll('#ai-pledge-grid input[type="checkbox"]').forEach(function(cb) {
+    cb.checked = appState.aiPledges.indexOf(cb.value) !== -1;
+  });
+  const air = document.getElementById('input-ai-reflection');
+  if (air) air.value = appState.aiReflection || '';
+
+  updateDossierAndProgress();
+}
+
+function setPositionalitySilent(role) {
+  ['Learner', 'Researcher', 'Practitioner'].forEach(function(r) {
+    const btn = document.getElementById(`pos-${r.toLowerCase()}`);
+    if (btn) btn.setAttribute('aria-pressed', r === role ? 'true' : 'false');
+  });
+  const guide = document.getElementById('positionality-guidance');
+  if (guide) {
+    guide.innerHTML = role ? `<p>${POSITIONALITY_INFO[role]}</p>` : `<p>Select a role above to receive tailored preliminary literature review guidance.</p>`;
+  }
+}
+
+function setReviewContextSilent(ctx) {
+  const map = { 'Writing Assignment': 'ctx-writing', 'Research Design': 'ctx-design', 'Applied Project': 'ctx-applied' };
+  Object.keys(map).forEach(function(k) {
+    const el = document.getElementById(map[k]);
+    if (el) el.setAttribute('aria-pressed', k === ctx ? 'true' : 'false');
+  });
+}
+
+function setScopeBranchSilent(branch) {
+  const map = { 'Too Broad': 'scope-broad', 'Too Narrow': 'scope-narrow', 'Balanced': 'scope-balanced' };
+  Object.keys(map).forEach(function(k) {
+    const el = document.getElementById(map[k]);
+    if (el) el.setAttribute('aria-pressed', k === branch ? 'true' : 'false');
+  });
+  const broadEl = document.getElementById('branch-too-broad');
+  const narrowEl = document.getElementById('branch-too-narrow');
+  const balEl = document.getElementById('branch-balanced');
+  if (broadEl) broadEl.style.display = branch === 'Too Broad' ? 'block' : 'none';
+  if (narrowEl) narrowEl.style.display = branch === 'Too Narrow' ? 'block' : 'none';
+  if (balEl) balEl.style.display = branch === 'Balanced' ? 'block' : 'none';
+}
+
+function setMethodPathSilent(path) {
+  const qntBtn = document.getElementById('method-quant');
+  const qalBtn = document.getElementById('method-qual');
+  if (qntBtn) qntBtn.setAttribute('aria-pressed', path === 'Quantitative' ? 'true' : 'false');
+  if (qalBtn) qalBtn.setAttribute('aria-pressed', path === 'Qualitative' ? 'true' : 'false');
+  const qntPanel = document.getElementById('method-panel-quant');
+  const qalPanel = document.getElementById('method-panel-qual');
+  if (qntPanel) qntPanel.style.display = path === 'Quantitative' ? 'block' : 'none';
+  if (qalPanel) qalPanel.style.display = path === 'Qualitative' ? 'block' : 'none';
+}
+
+function setAiPollSilent(choice) {
+  ['Yes', 'Sometimes', 'No'].forEach(function(c) {
+    const el = document.getElementById(`ai-poll-${c.toLowerCase()}`);
+    if (el) el.setAttribute('aria-pressed', c === choice ? 'true' : 'false');
+  });
+  const fb = document.getElementById('ai-poll-feedback');
+  if (fb) {
+    if (choice) {
+      fb.style.display = 'block';
+      fb.className = choice === 'No' ? 'inset inset--positive' : 'inset inset--error';
+      fb.innerHTML = `<p>${AI_POLL_INFO[choice] || ''}</p>`;
+    } else {
+      fb.style.display = 'none';
+    }
+  }
+}
+
+async function initApp() {
+  selectVocabTool('handbooks', document.querySelector('.tool-tab-btn'));
+
+  try {
+    if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+      const saved = await window.notebookAppApi.getAppState();
+      if (saved && typeof saved === 'object') {
+        appState = Object.assign(cloneDefaults(), saved);
+        if (saved.pyramid) appState.pyramid = Object.assign(cloneDefaults().pyramid, saved.pyramid);
+        if (saved.seesaw) appState.seesaw = Object.assign(cloneDefaults().seesaw, saved.seesaw);
+        if (saved.scopeNotes) appState.scopeNotes = Object.assign(cloneDefaults().scopeNotes, saved.scopeNotes);
+        if (saved.methodFields) appState.methodFields = Object.assign(cloneDefaults().methodFields, saved.methodFields);
+      }
+    }
+  } catch (err) {
+    // Fallback to fresh defaults
+  }
+
+  hydrateDomFromState();
+  goToStep(appState.currentStep || 1);
+
+  if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+    window.notebookAppApi.notifyAppReady();
+  }
+}
+
+document.addEventListener('DOMContentLoaded', initApp);
+</script>
+</body>
+</html>
